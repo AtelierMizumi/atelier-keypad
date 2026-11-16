@@ -94,3 +94,18 @@ def test_gerbers_zip_is_flat_copy_of_gerber_folder():
         names = sorted(z.namelist())
         assert names == sorted(p.name for p in (PKG / "gerbers").iterdir())
         assert all(z.read(n) == (PKG / "gerbers" / n).read_bytes() for n in names)
+
+
+def test_fab_readme_names_the_chip_for_each_firmware(tmp_path):
+    # A CBT7 (128 KB) must never get the CCT7 image: its settings store sits past 128 KB.
+    text = fab.write_readme(tmp_path / "README.txt").read_text()
+    cct7 = next(line for line in text.splitlines() if line.strip().startswith("firmware.bin"))
+    cbt7 = next(line for line in text.splitlines() if line.strip().startswith("firmware-cbt7.bin"))
+    assert "AT32F405CCT7" in cct7 and "AT32F405CBT7" in cbt7
+
+
+@needs_pkg
+def test_package_carries_the_cbt7_firmware_when_it_was_built():
+    src = ROOT / "build" / "fw" / "atelier-he-cbt7.bin"
+    if src.exists() or os.environ.get("FAB_REQUIRED") == "1":
+        assert (PKG / "firmware-cbt7.bin").read_bytes() == src.read_bytes()

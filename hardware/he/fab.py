@@ -70,7 +70,8 @@ Files
   cpl-jlcpcb.csv    Designator, Mid X, Mid Y, Layer, Rotation (KiCad origin, Y up)
   case-dxf/         one file per layer (thickness and material in the name): five acrylic
                     layers and the 1.5 mm silicone grip pad; each has a 50 mm scale bar
-  firmware.bin      libhmk build, if the firmware job ran
+  firmware.bin      libhmk build for the AT32F405CCT7 (256 KB) only, if the firmware job ran
+  firmware-cbt7.bin libhmk build for the AT32F405CBT7 (128 KB) only; never swap the two
 
 Ordering and sourcing: docs/build/ordering.md in the repository.
 """

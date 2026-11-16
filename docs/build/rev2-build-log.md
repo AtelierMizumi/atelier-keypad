@@ -67,7 +67,7 @@ MCU that came with this order, if any: CCT7 / CBT7 / none (from WeAct).
 | Chip on the board | Flash this |
 |---|---|
 | AT32F405CCT7 (256 KB) | `atelier-he.bin` (Release `firmware.bin`) |
-| AT32F405CBT7 (128 KB) | `atelier-he-cbt7.bin` (`firmware/he/build.sh --chip cbt7`) |
+| AT32F405CBT7 (128 KB) | `atelier-he-cbt7.bin` (Release `firmware-cbt7.bin`, or `firmware/he/build.sh --chip cbt7`) |
 
 **Gate:** every line of `bom-jlcpcb.csv` is in the parcel, counted → Pass / Fail: ____
 

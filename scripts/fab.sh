@@ -23,6 +23,7 @@ case "$rev" in
     DXF=(case/dxf-he/*.dxf)
     FW=build/fw/atelier-he.bin
     FW_NAME=firmware.bin
+    FW_CBT7=build/fw/atelier-he-cbt7.bin   # same board with the 128 KB chip
     ;;
   rev1)
     PCB=hardware/rev1/atelier6k-rev1.kicad_pcb
@@ -78,5 +79,6 @@ rm -f -- "$OUT/kicad-pos.csv"
 echo "==> Case and firmware"
 cp "${DXF[@]}" "$OUT/case-dxf/"
 if [[ -f "$FW" ]]; then cp "$FW" "$OUT/$FW_NAME"; fi
+if [[ -n "${FW_CBT7:-}" && -f "$FW_CBT7" ]]; then cp "$FW_CBT7" "$OUT/firmware-cbt7.bin"; fi
 
 ls -R "$OUT"
