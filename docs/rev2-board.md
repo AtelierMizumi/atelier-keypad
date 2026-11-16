@@ -80,6 +80,8 @@ Each of these came from a failed check, not from the plan:
 
 - Gate G1 (#8): find an AT32F405CCT7 listing. LCSC and JLCPCB have none
   (14 Nov 2026).
+  An AT32F405CBT7 (128 KB) listing satisfies G1 too: flash it with
+  `atelier-he-cbt7.bin` (`firmware/he/build.sh --chip cbt7`).
 - Gate G2 (#9): a PCB quote at **1.2 mm**.
 - Check the magnetic switch's bottom: the footprint assumes no centre post
   (the board under the switch is bare; the sensor is on the other side).

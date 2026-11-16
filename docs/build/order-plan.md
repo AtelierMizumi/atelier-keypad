@@ -22,6 +22,8 @@ mechanical switches. Rev 1 has no priced BOM yet.
 ## Sequence and gates
 
 Each gate must pass before money goes to the next step.
+Record each step, its price and its gate result in
+[rev2-build-log.md](rev2-build-log.md).
 
 | Step | Rev 2.0 | Gate before the next step | Rev 1 rides along |
 |---|---|---|---|
@@ -42,6 +44,8 @@ is exactly what rev 1 became. The 2022 files stay as a record.
 ## Open questions
 
 - Rev 1: build it or not? If not, leave its lines out of the shared orders.
-- Does the libhmk build fit in 128 KB? If so, the AT32F405CBT7 (same LQFP-48)
-  works too.
+- ~~Does the libhmk build fit in 128 KB?~~ Yes: 31 KB of code, and with
+  libhmk's 72 KB settings store the image still ends below 128 KB. The
+  AT32F405CBT7 (same LQFP-48) works with its own image,
+  `firmware/he/build.sh --chip cbt7` ([firmware README](../../firmware/he/README.md)).
 - Rev 1 hand parts have no Vietnamese prices yet.
