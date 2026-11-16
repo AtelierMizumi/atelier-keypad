@@ -7,6 +7,7 @@ they skip when it has not been built, unless FAB_REQUIRED=1 (CI sets it).
 """
 import csv
 import os
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -84,3 +85,12 @@ def test_fab_readme_states_1p2_mm_two_layers():
 @needs_pkg
 def test_case_dxf_files_are_in_the_package():
     assert len(list((PKG / "case-dxf").glob("*.dxf"))) == 6   # 5 acrylic layers + the silicone pad
+
+
+@needs_pkg
+def test_gerbers_zip_is_flat_copy_of_gerber_folder():
+    # PCB shops (CXT, SmartPCB88) take one flat zip of Gerbers + drill.
+    with zipfile.ZipFile(PKG / "gerbers.zip") as z:
+        names = sorted(z.namelist())
+        assert names == sorted(p.name for p in (PKG / "gerbers").iterdir())
+        assert all(z.read(n) == (PKG / "gerbers" / n).read_bytes() for n in names)

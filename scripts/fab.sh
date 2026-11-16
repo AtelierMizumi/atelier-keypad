@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds a production package from the routed, checked board:
 #
-#   scripts/fab.sh [rev2.0]   build/fab/rev2.0/{gerbers/, bom-jlcpcb.csv, cpl-jlcpcb.csv, case-dxf/, README.txt, firmware.bin?}
-#   scripts/fab.sh rev1       build/fab/rev1/{gerbers/, plate-gerbers/, bom-jlcpcb.csv, cpl-jlcpcb.csv,
+#   scripts/fab.sh [rev2.0]   build/fab/rev2.0/{gerbers/, gerbers.zip, bom-jlcpcb.csv, cpl-jlcpcb.csv, case-dxf/, README.txt, firmware.bin?}
+#   scripts/fab.sh rev1       build/fab/rev1/{gerbers/, gerbers.zip, plate-gerbers/, bom-jlcpcb.csv, cpl-jlcpcb.csv,
 #                                             hand-parts.csv, case-dxf/, README.txt, firmware.uf2?}
 #
 # Run scripts/he.sh (or scripts/rev1.sh) first: it regenerates and checks the board.
@@ -54,6 +54,8 @@ kicad kicad-cli pcb export gerbers \
   --subtract-soldermask -o "$OUT/gerbers/" "$PCB" >/dev/null
 kicad kicad-cli pcb export drill --format excellon --excellon-separate-th \
   --excellon-units mm -o "$OUT/gerbers/" "$PCB" >/dev/null
+# One flat zip (no folder inside) for the PCB shops' upload forms
+(cd "$OUT/gerbers" && python3 -m zipfile -c ../gerbers.zip *)
 
 if [[ "$rev" == rev1 ]]; then
   echo "==> Switch plate (FR4, no copper)"
