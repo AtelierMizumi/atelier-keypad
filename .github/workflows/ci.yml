@@ -43,10 +43,16 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Build libhmk for Atelier
         run: firmware/he/build.sh
+      - name: Build the AT32F405CBT7 variant (128 KB flash) and check it fits
+        run: |
+          firmware/he/build.sh --chip cbt7
+          cd firmware/he && FW_REQUIRED=1 uv run --no-project --with pytest --with pyelftools pytest -q tests/test_variant.py
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
-          path: build/fw/atelier-he.bin
+          path: |
+            build/fw/atelier-he.bin
+            build/fw/atelier-he-cbt7.bin
 
   kicad:
     runs-on: ubuntu-latest

@@ -8,13 +8,23 @@ The rest of the repository keeps its own licence.
 | libhmk | git submodule `libhmk/`, pinned to **v1.8.1** (`1d2b2e2101fa4509700a24152d33335ddfda8240`) |
 | Config | `keyboards/atelier-he/keyboard.json`: AT32F405, 12 MHz HSE, USB HS (8 kHz), 3 analog keys on PA2/PA1/PA0, Esc and Retry on PB12/PB5 |
 | Buttons | `ext/`: `digital_keys.c` + a small patch to libhmk's `matrix.c` (issue #12) |
-| Build | `./build.sh` → `build/fw/atelier-he.bin` (repository root) |
+| Build | `./build.sh` → `build/fw/atelier-he.bin` (repository root); `./build.sh --chip cbt7` → `atelier-he-cbt7.bin` |
 | Tests | `uv run --no-project --with pytest pytest -q` (config against `circuit.py` and the field model) |
 
 `build.sh` copies the pinned libhmk into `build/fw/src/`, adds the Atelier
 config, and runs PlatformIO there. The submodule itself is never modified.
 PlatformIO downloads its toolchain and TinyUSB on the first build, so the
 first build needs network access (CI always has it).
+
+## AT32F405CBT7 (128 KB flash)
+
+Use `./build.sh --chip cbt7` only when the chip on the board is an
+AT32F405CBT7 (same LQFP-48 and pinout, half the flash), for example when an
+agency sells the CBT7 but not the CCT7. Flash `atelier-he-cbt7.bin` onto it,
+never `atelier-he.bin`. libhmk places its 72 KB settings store at the top of
+flash, so the CCT7 image would write settings past the end of a CBT7's flash.
+`variant.py` sets the driver to 64 × 2 KB sectors in the build copy, and
+`tests/test_variant.py` checks the built ELF ends below 128 KB.
 
 ## Esc and Retry
 
