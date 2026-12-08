@@ -33,19 +33,43 @@ Each revision gets its own mark, so a photo tells them apart at a glance:
 
 | | Rev 0 (2022) | Rev 1 (2026) | Rev 2 (HE) |
 |---|---|---|---|
-| Theme | The person who started it | A board written as code | Magnets and the night sea |
-| Art | Your ATRI trace, unchanged | Proposed: the router's own grid: the A* search pattern of one net, printed in tone 1 under the switches | Moon over the sea, with the three magnets' field lines (below) |
+| Theme | The person who started it | A board written as code | Eyes under the night sky |
+| Art | Your ATRI trace, unchanged | Proposed: the router's own grid: the A* search pattern of one net, printed in tone 1 under the switches | An anime eye cut-in with a crescent moon and PCB traces (below) |
 | Where | Top, beside the buttons | Top, between the keys | Top, in the palm area under the clear cover, lit by the underglow |
 | Tones | 1 (silkscreen) | 2 (copper under mask + silkscreen) | 4 |
-| Mask | Green | Black | Blue |
+| Mask | Green | Black | Black, ENIG |
 
-![Rev 2 art, preview on blue mask with ENIG](images/rev2-art-preview.png)
+![Rev 2 art, preview on black mask with ENIG](images/rev2-art-preview.png)
 
-The rev 2 art is drawn in code (`tools/pcb_art/motif_rev2.py`), so it belongs
-to the project and can be published with it: the moon is bare gold copper
-with a crescent of copper under the mask, the three white bars on the
-horizon are the magnets, and their dipole field lines alternate gold and
-blue. The moonlight on the water is silkscreen.
+The rev 2 art is an original character (an OC, not from any game): a close
+crop of her eyes under windswept hair, with a crescent moon, stars and three
+PCB traces running behind the hair. It was generated from a text prompt
+alone, with no existing artwork as a reference, then cut down to four flat
+tones. The source is `hardware/he/art/eyes-night.png`, 600 × 160 px at
+0.1 mm a pixel, whose four gray levels map straight onto the tones:
+
+```sh
+cd tools/pcb_art
+uv run --no-project --with pillow python art.py ../../hardware/he/art/eyes-night.png \
+    ../../hardware/he/art/ART_eyes_night_F.kicad_mod --width 60 --pixel 0.1 \
+    --name ART_eyes_night_F --preview ../../docs/images/rev2-art-preview.png --mask black --finish enig
+```
+
+At 0.15 mm a pixel the catchlights and the thin gold strands of hair
+disappear; 0.1 mm keeps them, and its 0.2 mm minimum feature is still above
+JLCPCB's limits (silkscreen 0.15 mm, copper 0.127 mm).
+
+The art is drawn for **black mask with ENIG**: copper under black mask barely
+shows, so the hair reads as dark, the pupils and strands as gold, the face
+as white silkscreen. On another mask colour the tones keep their places but
+the picture changes; with HASL the gold turns silver. The board file carries
+the stackup (black mask, white silk, ENIG), and the renders and the 3D model
+use it.
+
+The earlier design, a moon over the sea with the three magnets' field lines,
+is still drawn in code by `tools/pcb_art/motif_rev2.py`
+(`hardware/he/art/ART_moon_sea_F.kicad_mod`): switch `ART_FOOTPRINT` in
+`hardware/he/gen_pcb.py` to use it.
 
 ## About character art
 
@@ -56,7 +80,7 @@ artwork, and I could not find a fan-content policy for ATRI that allows it.
 So:
 
 - **Rev 0 keeps its art as it was.** It is history; it stays.
-- **For new boards, character art stays private.** Put your own edited image
+- **For new boards, character art from games stays private.** Put your own edited image
   in `hardware/he/art/private/` (ignored by git) and run `art.py` on it
   locally. The footprint goes on your unit; the repository keeps only the tool
   and the original art above.
@@ -73,7 +97,7 @@ thinner than 0.3 mm disappears.
 | Where | What | How you find it |
 |---|---|---|
 | Under the middle keycap's rim | `00:00` in small slanted digits: the hour that should not exist | Pull the keycap |
-| Palm area, under the cover | The moon-and-field-lines art, gold under the cyan underglow | Rest your hand on it |
+| Palm area, under the cover | The eye cut-in art, gold under the cyan underglow | Rest your hand on it |
 | Inside the wall layer (to engrave) | The model's field curve, laser-engraved: "6.1 mm → 2.1 mm, 9 → 82 mT" | Open the case |
 | Bottom, at the wrist edge | `26.05.2022`, rev 0's first commit | Open the case |
 | Firmware | Hold Esc and retry for 3 s: the underglow sweeps like a tide | Try it |

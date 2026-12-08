@@ -2,8 +2,8 @@ Atelier rev 2.0 (Hall effect) - production package
 
 PCB
   2 layers, FR-4, 1.2 mm thick (1.2 mm is required: the Hall sensors
-  read the switch magnets through the board), 1 oz copper, lead-free HASL,
-  any mask colour, white silkscreen. Size 76 x 70 mm, 5 pcs.
+  read the switch magnets through the board), 1 oz copper, ENIG, black solder
+  mask, white silkscreen (the palm art is drawn for these: with HASL its gold turns silver). Size 76 x 70 mm, 5 pcs.
   Parts on both sides; 1.75 mm NPTH switch pegs, 3.2 mm NPTH screw holes.
 
 Files

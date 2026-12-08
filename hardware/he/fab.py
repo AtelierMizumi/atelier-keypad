@@ -60,8 +60,8 @@ def write_readme(path: Path) -> Path:
 
 PCB
   2 layers, FR-4, {circuit.THICKNESS:g} mm thick ({circuit.THICKNESS:g} mm is required: the Hall sensors
-  read the switch magnets through the board), 1 oz copper, lead-free HASL,
-  any mask colour, white silkscreen. Size {x1 - x0:g} x {y1 - y0:g} mm, 5 pcs.
+  read the switch magnets through the board), 1 oz copper, ENIG, black solder
+  mask, white silkscreen (the palm art is drawn for these: with HASL its gold turns silver). Size {x1 - x0:g} x {y1 - y0:g} mm, 5 pcs.
   Parts on both sides; 1.75 mm NPTH switch pegs, 3.2 mm NPTH screw holes.
 
 Files

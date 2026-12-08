@@ -176,3 +176,23 @@ def test_art_is_on_the_board(pcb):
     fp, (x, y), layer = footprint(pcb, "ART1")
     x0, y0, x1, y1 = circuit.ART_ZONE
     assert layer == "F.Cu" and x0 < x < x1 and y0 < y < y1
+
+
+def test_art_is_the_eye_cut_in_and_stays_in_its_zone(pcb):
+    fp, (x, y), _ = footprint(pcb, "ART1")
+    assert str(fp[1]) == "he_art:ART_eyes_night_F"
+    x0, y0, x1, y1 = circuit.ART_ZONE
+    for poly in find_all(fp, "fp_poly"):
+        for pt in find_all(find(poly, "pts"), "xy"):
+            px, py = xy(pt)
+            assert x0 <= x + px <= x1 and y0 <= y + py <= y1
+
+
+def test_stackup_is_black_mask_white_silk_enig(pcb):
+    """The art is drawn for black mask + ENIG; the renders and the 3D model read these colours."""
+    stackup = find(find(pcb, "setup"), "stackup")
+    assert stackup is not None, "board has no stackup, so KiCad renders its default mask colour"
+    colour = {str(layer[1]): str(find(layer, "color")[1]) for layer in find_all(stackup, "layer") if find(layer, "color")}
+    assert colour["F.Mask"] == colour["B.Mask"] == "Black"
+    assert colour["F.SilkS"] == colour["B.SilkS"] == "White"
+    assert str(find(stackup, "copper_finish")[1]) == "ENIG"

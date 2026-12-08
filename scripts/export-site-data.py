@@ -682,7 +682,7 @@ def main() -> None:
                     "pins": 178,
                     "trackSegments": 635,
                     "vias": 328,
-                    "hardwareTests": 40,
+                    "hardwareTests": 47,
                     "caseTests": 15,
                     "firmwareTests": 6,
                 },
@@ -690,7 +690,7 @@ def main() -> None:
                     "pcb": [
                         {"label": {"en": "Dimensions & Layers", "ja": "基板サイズ・層数"}, "value": {"en": "76 × 70 mm · 2-layer FR-4", "ja": "76 × 70 mm · 2層 FR-4"}},
                         {"label": {"en": "Board Thickness (CRITICAL)", "ja": "板厚（指定必須）"}, "value": {"en": "1.2 mm required (Hall sensor magnetic flux range)", "ja": "1.2 mm 必須（裏面のホールセンサー磁束検出距離に整合）"}, "highlight": True},
-                        {"label": {"en": "Copper & Surface Finish", "ja": "銅厚・表面処理"}, "value": {"en": "1 oz copper · Lead-free HASL · Black/Blue/Green mask, White silk", "ja": "1 oz銅 · 鉛フリーHASL · 白シルク"}},
+                        {"label": {"en": "Copper & Surface Finish", "ja": "銅厚・表面処理"}, "value": {"en": "1 oz copper · ENIG gold (recommended for palm art; HASL turns gold silver) · Black mask, White silk", "ja": "1 oz銅 · ENIG金メッキ（基板アート推奨・HASLは銀色化）· 黒レジスト・白シルク"}},
                         {"label": {"en": "Drill & Routing", "ja": "穴径・配線実績"}, "value": {"en": "1.75 mm & 3.2 mm NPTH · 635 segments, 328 vias, USB pair <15 mm", "ja": "1.75 mm / 3.2 mm NPTH穴 · 635配線・328ビア・USB差動<15 mm"}},
                         {"label": {"en": "Assembly & Firmware", "ja": "実装・ファームウェア"}, "value": {"en": "2-sided SMD (PCBA or hot air for LQFP-48) · libhmk v1.8.1 (CCT7 256 KB / CBT7 128 KB)", "ja": "両面実装（PCBA または LQFP-48対応リワーク）· libhmk v1.8.1（CCT7/CBT7両対応）"}},
                     ],

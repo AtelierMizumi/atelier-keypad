@@ -8,7 +8,7 @@ const DEFAULT_REV = '2';
 const REVS = {
   0: { model: 'assets/atelier6k.glb?v=q1', poster: 'assets/pcb-iso.png', orbit: '30deg 55deg auto' },
   1: { model: 'assets/atelier6k-rev1.glb?v=q1', poster: 'assets/rev1-pcb-top.png', orbit: '30deg 55deg auto' },
-  2: { model: 'assets/atelier6k-he.glb?v=q1', poster: 'assets/rev2-pcb-top.png', orbit: '330deg 55deg auto' },
+  2: { model: 'assets/atelier6k-he.glb?v=q2', poster: 'assets/rev2-pcb-top.png', orbit: '330deg 55deg auto' },
 };
 
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');

@@ -77,14 +77,18 @@ Buttons:
 Send the zipped Gerbers with this message:
 
 > Chào shop, em đặt mạch 2 lớp, kích thước 76 × 70 mm, số lượng 5, **độ dày
-> 1.2 mm**, phủ xanh hoặc đen, chữ trắng, HASL không chì, đồng 1 oz, đi đường
+> 1.2 mm**, **phủ mực đen, chữ trắng, mạ vàng ENIG**, đồng 1 oz, đi đường
 > bộ. Mạch có lỗ khoan không mạ (NPTH) 1.75 mm và có linh kiện cả 2 mặt. Shop
 > báo giá giúp em, và cho em hỏi có làm kèm stencil (khung thép) không ạ?
 
-(In English: 2 layers, 76 × 70 mm, 5 pcs, **1.2 mm thick**, green or black
-mask, white silk, lead-free HASL, 1 oz copper, road shipping; the board has
+(In English: 2 layers, 76 × 70 mm, 5 pcs, **1.2 mm thick**, **black mask,
+white silk, ENIG**, 1 oz copper, road shipping; the board has
 1.75 mm NPTH holes and parts on both sides; please quote, and do you also make
 a stencil?)
+
+The palm art is drawn for black mask with ENIG gold (see
+[PCB art](../pcb-art.md)). If ENIG costs too much, lead-free HASL still works:
+the art's gold turns silver.
 
 Check the quote says 1.2 mm before paying. If it says 1.6 mm, ask them to fix
 it. At 1.6 mm the field model and the case no longer match.

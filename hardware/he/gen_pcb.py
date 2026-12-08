@@ -23,7 +23,7 @@ LIBS = HERE.parent / "libs"
 STOCK_FP = Path("/usr/share/kicad/footprints")
 STOCK_SYM = Path("/usr/share/kicad/symbols")
 LOCAL_FP = {"local": LIBS / "local", "he_art": HERE / "art"}
-ART_FOOTPRINT = "he_art:ART_moon_sea_F"
+ART_FOOTPRINT = "he_art:ART_eyes_night_F"  # art/eyes-night.png, drawn for black mask + ENIG
 
 mm = pcbnew.FromMM
 
@@ -135,6 +135,29 @@ def board_only(board, fpid, ref, value, x, y, side="F"):
     return fp
 
 
+def with_stackup(text: str) -> str:
+    """Add a black-mask, white-silk, ENIG stackup to a saved board: the colours the art is
+    drawn for. KiCad's renders and 3D export read them from the stackup (without one they use
+    a default mask). pcbnew's Python bindings do not expose the stackup, so it goes in as text."""
+    assert "(stackup" not in text and "(setup" in text
+    core = circuit.THICKNESS - 2 * 0.035 - 2 * 0.01
+    block = f"""(setup
+\t\t(stackup
+\t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
+\t\t\t(layer "F.Paste" (type "Top Solder Paste"))
+\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "dielectric 1" (type "core") (thickness {core:.3f}) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+\t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
+\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
+\t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
+\t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+\t\t\t(copper_finish "ENIG")
+\t\t\t(dielectric_constraints no)
+\t\t)"""
+    return text.replace("(setup", block, 1)
+
+
 def place() -> None:
     board = pcbnew.NewBoard(str(BOARD))
     board.GetDesignSettings().SetBoardThickness(mm(circuit.THICKNESS))
@@ -195,10 +218,11 @@ def place() -> None:
 
     art = HERE / "art" / (ART_FOOTPRINT.split(":")[1] + ".kicad_mod")
     if art.exists():
-        board_only(board, ART_FOOTPRINT, "ART1", "moon over the sea", (ax0 + ax1) / 2, (ay0 + ay1) / 2)
+        board_only(board, ART_FOOTPRINT, "ART1", "eyes under the night sky", (ax0 + ax1) / 2, (ay0 + ay1) / 2)
 
     labels(board)
     pcbnew.SaveBoard(str(BOARD), board)
+    BOARD.write_text(with_stackup(BOARD.read_text()))
     print("wrote", BOARD, "with", len(board.GetFootprints()), "footprints and", len(nets), "nets")
 
 

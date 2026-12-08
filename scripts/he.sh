@@ -47,7 +47,7 @@ echo "==> Layout tests on the routed board"
 if [[ "$mode" == all ]]; then
   echo "==> Renders, schematic drawing, case, 3D model"
   for side in top bottom; do
-    kicad kicad-cli pcb render --quality high --width 1600 --height 1500 --background transparent \
+    kicad kicad-cli pcb render --quality high --width 1600 --height 1500 --background transparent --use-board-stackup-colors \
       --side "$side" -o "docs/images/rev2-pcb-$side.png" "$DIR/atelier-he.kicad_pcb" >/dev/null
   done
   kicad bash -c "mkdir -p /tmp/s && kicad-cli sch export svg --exclude-drawing-sheet -o /tmp/s $DIR/atelier-he.kicad_sch >/dev/null && cp /tmp/s/*.svg docs/images/rev2-schematic.svg"

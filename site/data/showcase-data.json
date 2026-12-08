@@ -21,7 +21,7 @@
         "pins": 178,
         "trackSegments": 635,
         "vias": 328,
-        "hardwareTests": 40,
+        "hardwareTests": 47,
         "caseTests": 15,
         "firmwareTests": 6
       },
@@ -54,8 +54,8 @@
               "ja": "銅厚・表面処理"
             },
             "value": {
-              "en": "1 oz copper · Lead-free HASL · Black/Blue/Green mask, White silk",
-              "ja": "1 oz銅 · 鉛フリーHASL · 白シルク"
+              "en": "1 oz copper · ENIG gold (recommended for palm art; HASL turns gold silver) · Black mask, White silk",
+              "ja": "1 oz銅 · ENIG金メッキ（基板アート推奨・HASLは銀色化）· 黒レジスト・白シルク"
             }
           },
           {
