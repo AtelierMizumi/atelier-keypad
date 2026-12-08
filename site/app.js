@@ -1,14 +1,15 @@
 // Revision switcher, bilingual JA/EN UI, BOM/Fab/Download renderers, and rapid-trigger demo.
-import { mountHud } from './vendor/atelier-ds/js/hud.js';
-import { createNavigator } from './vendor/atelier-ds/js/input.js';
-import { applyI18n, resolveInitialLang, t } from './i18n.js';
-import { downloadZipFromUrls } from './zip.js';
+import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209b';
+import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209b';
+import { applyI18n, resolveInitialLang, t } from './i18n.js?v=20261209b';
+import { downloadZipFromUrls } from './zip.js?v=20261209b';
 
+const ASSET_VERSION = '20261209b';
 const DEFAULT_REV = '2';
 const REVS = {
-  0: { model: 'assets/atelier6k.glb?v=q1', poster: 'assets/pcb-iso.png', orbit: '30deg 55deg auto' },
-  1: { model: 'assets/atelier6k-rev1.glb?v=q1', poster: 'assets/rev1-pcb-top.png', orbit: '30deg 55deg auto' },
-  2: { model: 'assets/atelier6k-he.glb?v=q2', poster: 'assets/rev2-pcb-top.png', orbit: '330deg 55deg auto' },
+  0: { model: `assets/atelier6k.glb?v=${ASSET_VERSION}`, poster: `assets/pcb-iso.png?v=${ASSET_VERSION}`, orbit: '30deg 55deg auto' },
+  1: { model: `assets/atelier6k-rev1.glb?v=${ASSET_VERSION}`, poster: `assets/rev1-pcb-top.png?v=${ASSET_VERSION}`, orbit: '30deg 55deg auto' },
+  2: { model: `assets/atelier6k-he.glb?v=${ASSET_VERSION}`, poster: `assets/rev2-pcb-top.png?v=${ASSET_VERSION}`, orbit: '330deg 55deg auto' },
 };
 
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,23 +68,63 @@ function withParams(src, lang, red) {
   return `${src.split('?')[0]}?${url.searchParams.toString()}`;
 }
 
-function wake(article) {
-  const red = isMotionReduced();
-  for (const f of article.querySelectorAll('iframe[data-src]')) {
-    f.src = withParams(f.dataset.src, currentLang, red);
-    f.removeAttribute('data-src');
-  }
-  for (const k of article.querySelectorAll('div[data-sources]')) {
+let kiCanvasPromise = null;
+function ensureKiCanvas() {
+  if (!kiCanvasPromise) kiCanvasPromise = import(`./vendor/kicanvas.js?v=${ASSET_VERSION}`);
+  return kiCanvasPromise;
+}
+
+function mountIframe(f) {
+  if (!f?.dataset.src) return;
+  f.src = withParams(f.dataset.src, currentLang, isMotionReduced());
+  f.removeAttribute('data-src');
+}
+
+function mountKiCanvas(k) {
+  if (!k?.dataset.sources || k.dataset.waking === '1') return;
+  k.dataset.waking = '1';
+  const sources = k.dataset.sources.split(' ');
+  const cls = k.className;
+  ensureKiCanvas().then(() => {
+    if (!k.isConnected) return;
     const fresh = document.createElement('kicanvas-embed');
-    fresh.className = k.className;
+    fresh.className = cls;
     fresh.setAttribute('controls', 'full');
     fresh.setAttribute('theme', 'kicad');
-    for (const src of k.dataset.sources.split(' ')) {
+    for (const src of sources) {
       const s = document.createElement('kicanvas-source');
       s.setAttribute('src', src);
       fresh.appendChild(s);
     }
     k.replaceWith(fresh);
+  }).catch((err) => {
+    delete k.dataset.waking;
+    console.error('Failed to load KiCanvas:', err);
+  });
+}
+
+function mountEmbed(el) {
+  if (!el) return;
+  if (el.matches('iframe[data-src]')) mountIframe(el);
+  else if (el.matches('div[data-sources]')) mountKiCanvas(el);
+  for (const f of el.querySelectorAll('iframe[data-src]')) mountIframe(f);
+  for (const k of el.querySelectorAll('div[data-sources]')) mountKiCanvas(k);
+}
+
+const embedObserver = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((entries, obs) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        obs.unobserve(entry.target);
+        mountEmbed(entry.target);
+      }
+    }, { rootMargin: '500px 0px' })
+  : null;
+
+function wake(article) {
+  for (const el of article.querySelectorAll('iframe[data-src], div[data-sources]')) {
+    if (embedObserver) embedObserver.observe(el);
+    else mountEmbed(el);
   }
 }
 
@@ -124,8 +165,10 @@ function handleHash(animate) {
   const { rev, anchor } = parseHash();
   select(rev, animate);
   if (anchor) {
+    const target = document.getElementById(anchor);
+    mountEmbed(target);
     requestAnimationFrame(() => {
-      document.getElementById(anchor)?.scrollIntoView({ behavior: isMotionReduced() ? 'auto' : 'smooth', block: 'start' });
+      target?.scrollIntoView({ behavior: isMotionReduced() ? 'auto' : 'smooth', block: 'start' });
     });
   }
 }
@@ -500,7 +543,7 @@ setLanguage(currentLang, false);
 handleHash(false);
 nav.select(Math.max(0, menuLinks.findIndex((a) => a.dataset.rev === currentRev)), false);
 
-fetch('data/showcase-data.json')
+fetch(`data/showcase-data.json?v=${ASSET_VERSION}`)
   .then((r) => r.json())
   .then((data) => {
     showcaseData = data;

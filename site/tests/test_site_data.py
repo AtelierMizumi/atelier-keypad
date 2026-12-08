@@ -222,3 +222,50 @@ def test_wcag_contrast_pairs_in_theme():
     assert "rgb(95 242 196 /" not in css, "Avoid muddy translucent good status fills in style.css"
     assert "rgb(255 214 90 /" not in css, "Avoid muddy translucent warn status fills in style.css"
     assert 'html[data-motion="reduced"]' in css, "style.css must define html[data-motion=\"reduced\"] rules"
+
+
+def test_static_assets_are_versioned_and_kicanvas_clean(tmp_path):
+    """Static CSS/JS/images carry ?v= to prevent stale Cloudflare cache, while KiCanvas sources stay raw."""
+    import re
+    import shutil
+
+    index_html = (SITE / "index.html").read_text(encoding="utf-8")
+    case_html = (SITE / "case.html").read_text(encoding="utf-8")
+    app_js = (SITE / "app.js").read_text(encoding="utf-8")
+    case_js = (SITE / "case.js").read_text(encoding="utf-8")
+
+    head = index_html.split("</head>", 1)[0]
+    assert "vendor/kicanvas.js" not in head, "KiCanvas must be lazy-loaded, not in <head>"
+
+    for pattern in (
+        r'vendor/atelier-ds/atelier-ds\.css\?v=[A-Za-z0-9._-]+',
+        r'style\.css\?v=[A-Za-z0-9._-]+',
+        r'vendor/model-viewer\.min\.js\?v=[A-Za-z0-9._-]+',
+        r'app\.js\?v=[A-Za-z0-9._-]+',
+        r'poster="assets/rev2-pcb-top\.png\?v=[A-Za-z0-9._-]+"',
+        r'src="assets/rev2-art-preview\.png\?v=[A-Za-z0-9._-]+"',
+    ):
+        assert re.search(pattern, index_html), f"Missing versioned reference matching {pattern} in index.html"
+
+    for m in re.finditer(r'data-sources="([^"]+)"', index_html):
+        assert "?v=" not in m.group(1), f"KiCanvas data-sources must NOT contain ?v=: {m.group(1)}"
+
+    assert re.search(r'case\.js\?v=[A-Za-z0-9._-]+', case_html)
+    assert re.search(r"assets/case\$\{TAG\}\.json\?v=\$\{MODEL_VERSION\}", case_js)
+    assert re.search(r"assets/atelier6k\$\{TAG\}\.glb\?v=\$\{MODEL_VERSION\}", case_js)
+    assert re.search(r"data/showcase-data\.json\?v=\$\{ASSET_VERSION\}", app_js)
+
+    # Verify stamp-site-version.py works cleanly and is idempotent
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("stamp_site_version", ROOT / "scripts" / "stamp-site-version.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    tmp_site = tmp_path / "site"
+    tmp_site.mkdir()
+    for name in ("index.html", "case.html", "app.js", "case.js"):
+        shutil.copy2(SITE / name, tmp_site / name)
+    changed_1 = mod.stamp_site("deadbeef", tmp_site)
+    assert len(changed_1) == 4
+    changed_2 = mod.stamp_site("deadbeef", tmp_site)
+    assert changed_2 == []

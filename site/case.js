@@ -15,7 +15,7 @@ const q = new URLSearchParams(location.search);
 // ?rev=1 shows the rev 1 board and its case (FR4 plate, MCU module under the PCB).
 const TAG = { 1: '-rev1', 2: '-he' }[q.get('rev')] || '';
 // Bump when the GLB files change, so browsers do not keep the old ones.
-const MODEL_VERSION = 'q2';
+const MODEL_VERSION = '20261209b';
 const num = (k, d) => (q.has(k) ? parseFloat(q.get(k)) : d);
 const flag = (k, d) => (q.has(k) ? q.get(k) !== '0' : d);
 let currentLang = q.get('lang') === 'ja' ? 'ja' : 'en';
@@ -314,7 +314,7 @@ async function buildGeneric(data) {
 }
 
 async function build() {
-  const data = await (await fetch(`assets/case${TAG}.json`)).json();
+  const data = await (await fetch(`assets/case${TAG}.json?v=${MODEL_VERSION}`)).json();
   const xs = data.pcb.outline.map((p) => p[0]), ys = data.pcb.outline.map((p) => p[1]);
   CORNERS = [[Math.max(...xs), Math.max(...ys)], [Math.max(...xs), Math.min(...ys)],
              [Math.min(...xs), Math.max(...ys)], [Math.min(...xs), Math.min(...ys)]];

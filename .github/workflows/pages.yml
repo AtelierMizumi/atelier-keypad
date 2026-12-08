@@ -23,6 +23,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stamp cache-busting asset version
+        run: python3 scripts/stamp-site-version.py "${GITHUB_SHA::8}"
       - name: Check asset references
         run: ./scripts/check-assets.sh
       - uses: actions/configure-pages@v5
