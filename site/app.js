@@ -1,10 +1,10 @@
 // Revision switcher, bilingual JA/EN UI, BOM/Fab/Download renderers, and rapid-trigger demo.
-import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209b';
-import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209b';
-import { applyI18n, resolveInitialLang, t } from './i18n.js?v=20261209b';
-import { downloadZipFromUrls } from './zip.js?v=20261209b';
+import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209c';
+import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209c';
+import { applyI18n, resolveInitialLang, t } from './i18n.js?v=20261209c';
+import { downloadZipFromUrls } from './zip.js?v=20261209c';
 
-const ASSET_VERSION = '20261209b';
+const ASSET_VERSION = '20261209c';
 const DEFAULT_REV = '2';
 const REVS = {
   0: { model: `assets/atelier6k.glb?v=${ASSET_VERSION}`, poster: `assets/pcb-iso.png?v=${ASSET_VERSION}`, orbit: '30deg 55deg auto' },
@@ -44,7 +44,7 @@ function applyMotionState() {
     else model.setAttribute('auto-rotate', '');
   }
   for (const f of document.querySelectorAll('iframe.case-view')) {
-    if (f.src) f.contentWindow?.postMessage({ type: 'set-motion', reduced: red }, '*');
+    if (f.getAttribute('src')) f.contentWindow?.postMessage({ type: 'set-motion', reduced: red }, '*');
   }
 }
 
@@ -74,11 +74,25 @@ function ensureKiCanvas() {
   return kiCanvasPromise;
 }
 
+function syncIframeWindow(win) {
+  if (!win) return;
+  win.postMessage({ type: 'set-lang', lang: currentLang }, '*');
+  win.postMessage({ type: 'set-motion', reduced: isMotionReduced() }, '*');
+}
+
 function mountIframe(f) {
   if (!f?.dataset.src) return;
+  if (!f.dataset.syncBound) {
+    f.dataset.syncBound = '1';
+    f.addEventListener('load', () => syncIframeWindow(f.contentWindow));
+  }
   f.src = withParams(f.dataset.src, currentLang, isMotionReduced());
   f.removeAttribute('data-src');
 }
+
+window.addEventListener('message', (e) => {
+  if (e.data?.type === 'case-ready') syncIframeWindow(e.source);
+});
 
 function mountKiCanvas(k) {
   if (!k?.dataset.sources || k.dataset.waking === '1') return;
@@ -414,7 +428,7 @@ function setLanguage(lang, updateUrl = true) {
 
   // Sync language to all case 3D iframes (both loaded and deferred)
   for (const f of document.querySelectorAll('iframe.case-view')) {
-    if (f.src) {
+    if (f.getAttribute('src')) {
       f.contentWindow?.postMessage({ type: 'set-lang', lang: currentLang }, '*');
     }
   }

@@ -15,10 +15,19 @@ const q = new URLSearchParams(location.search);
 // ?rev=1 shows the rev 1 board and its case (FR4 plate, MCU module under the PCB).
 const TAG = { 1: '-rev1', 2: '-he' }[q.get('rev')] || '';
 // Bump when the GLB files change, so browsers do not keep the old ones.
-const MODEL_VERSION = '20261209b';
+const MODEL_VERSION = '20261209c';
 const num = (k, d) => (q.has(k) ? parseFloat(q.get(k)) : d);
 const flag = (k, d) => (q.has(k) ? q.get(k) !== '0' : d);
-let currentLang = q.get('lang') === 'ja' ? 'ja' : 'en';
+function resolveCaseLang() {
+  try {
+    if (window.parent && window.parent !== window) {
+      const parentLang = window.parent.document?.documentElement?.lang;
+      if (parentLang === 'ja' || parentLang === 'en') return parentLang;
+    }
+  } catch { /* cross-origin parent */ }
+  return q.get('lang') === 'ja' ? 'ja' : 'en';
+}
+let currentLang = resolveCaseLang();
 if (q.get('theme') === 'light') document.body.classList.add('light');
 if (!flag('ui', true)) document.body.classList.add('bare');
 
@@ -155,7 +164,16 @@ scene.add(key);
 
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 4000);
 const controls = new OrbitControls(camera, renderer.domElement);
-let motionReduced = q.get('reduced') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resolveCaseMotionReduced() {
+  try {
+    if (window.parent && window.parent !== window) {
+      const pm = window.parent.document?.documentElement?.dataset?.motion;
+      if (pm === 'reduced' || pm === 'full') return pm === 'reduced';
+    }
+  } catch { /* cross-origin parent */ }
+  return q.get('reduced') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+let motionReduced = resolveCaseMotionReduced();
 controls.enableDamping = !motionReduced;
 controls.dampingFactor = 0.08;
 if (motionReduced) document.body.classList.add('reduced-motion');
@@ -481,6 +499,9 @@ window.addEventListener('message', (e) => {
   if (e.data.type === 'set-lang') applyCaseUiLang(e.data.lang);
   if (e.data.type === 'set-motion') applyMotionMode(e.data.reduced);
 });
+if (window.parent && window.parent !== window) {
+  window.parent.postMessage({ type: 'case-ready' }, '*');
+}
 
 build().then((data) => {
   const setVisible = () => {

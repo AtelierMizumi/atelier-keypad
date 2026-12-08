@@ -269,3 +269,27 @@ def test_static_assets_are_versioned_and_kicanvas_clean(tmp_path):
     assert len(changed_1) == 4
     changed_2 = mod.stamp_site("deadbeef", tmp_site)
     assert changed_2 == []
+
+
+def test_case_iframe_syncs_lang_and_motion_without_native_lazy_race():
+    """Case 3D iframes use JS IntersectionObserver only and sync lang/motion with parent."""
+    import re
+
+    index_html = (SITE / "index.html").read_text(encoding="utf-8")
+    app_js = (SITE / "app.js").read_text(encoding="utf-8")
+    case_js = (SITE / "case.js").read_text(encoding="utf-8")
+
+    case_iframes = re.findall(r'<iframe[^>]*class="case-view"[^>]*>', index_html)
+    assert len(case_iframes) == 3, "Expected 3 case-view iframes (rev 0, 1, 2)"
+    for tag in case_iframes:
+        assert 'loading="lazy"' not in tag, f"Remove native loading=\"lazy\" race from {tag}"
+
+    assert "case-ready" in app_js, "app.js must answer child 'case-ready' handshake"
+    assert "addEventListener('load'" in app_js or 'addEventListener("load"' in app_js, (
+        "app.js must sync lang/motion when case iframe finishes loading"
+    )
+
+    assert "window.parent.document" in case_js, (
+        "case.js must read parent lang/motion when embedded"
+    )
+    assert "case-ready" in case_js, "case.js must post 'case-ready' to parent"
