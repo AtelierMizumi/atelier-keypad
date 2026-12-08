@@ -18,8 +18,117 @@ const TAG = { 1: '-rev1', 2: '-he' }[q.get('rev')] || '';
 const MODEL_VERSION = 'q1';
 const num = (k, d) => (q.has(k) ? parseFloat(q.get(k)) : d);
 const flag = (k, d) => (q.has(k) ? q.get(k) !== '0' : d);
+let currentLang = q.get('lang') === 'ja' ? 'ja' : 'en';
 if (q.get('theme') === 'light') document.body.classList.add('light');
 if (!flag('ui', true)) document.body.classList.add('bare');
+
+const CASE_I18N = {
+  en: {
+    loading: 'Loading model…',
+    explode: 'Explode',
+    caps: 'Switches & keycaps',
+    labels: 'Labels',
+    error: 'Could not load the model: ',
+    parts: {
+      pad: ['Grip pad', '1.5 mm silicone sheet, full underside'],
+      base: ['Base', null],
+      'lower-wall': ['Lower wall', '5 mm blue acrylic; ledge carries the board'],
+      'pcb-ring': ['Board ring', '2 mm blue acrylic around the board edge'],
+      spacer: ['Spacer', '2 mm blue acrylic; ledge clamps the board'],
+      gasket: ['Gasket', '0.5 mm EVA foam, seals the cover'],
+      cover: ['Cover', '2 mm translucent blue; only top surface'],
+      'bottom-frame': ['Bottom frame', null],
+      'top-frame': ['Top frame', null],
+      plate: ['Switch plate', null],
+      pcb: ['PCB', null],
+      feet: ['Rubber feet', null],
+      nuts: ['M3 nuts', '4 ×, captive in the base'],
+      washers: ['M3 washers', null],
+      switches: ['MX switches', '6 ×, 5-pin, hot-swap'],
+      keycaps: ['Keycaps', null],
+      screws: ['M3 screws', null],
+    },
+  },
+  ja: {
+    loading: '3Dモデルを読み込み中…',
+    explode: '分解',
+    caps: 'スイッチ＆キーキャップ',
+    labels: 'ラベル表示',
+    error: 'モデルを読み込めませんでした: ',
+    parts: {
+      pad: ['グリップパッド', '1.5 mm シリコンシート（底面全面）'],
+      base: ['ベース底板', '3 mm 透明アクリル'],
+      'lower-wall': ['下側壁', '5 mm 青アクリル（段差で基板を支持）'],
+      'pcb-ring': ['基板リング', '2 mm 青アクリル（基板外周枠）'],
+      spacer: ['スペーサー', '2 mm 青アクリル（上から基板を固定）'],
+      gasket: ['ガスケット', '0.5 mm EVAフォーム（カバー密閉）'],
+      cover: ['トップカバー', '2 mm 青半透明アクリル（天面保護）'],
+      'bottom-frame': ['ボトムフレーム', '5 mm すりガラス風アクリル'],
+      'top-frame': ['トップフレーム', '透明アクリル枠'],
+      plate: ['スイッチプレート', 'スイッチ固定プレート'],
+      pcb: ['PCB基板', '実装基板'],
+      feet: ['ゴム足', '4 × Ø8 mm（ナット穴カバー）'],
+      nuts: ['M3 ナット', '4個・ベース埋込固定'],
+      washers: ['M3 ワッシャー', '4個・プレート高さ調整'],
+      switches: ['キースイッチ', 'キースイッチ'],
+      keycaps: ['キーキャップ', '1u キーキャップ'],
+      screws: ['M3 ねじ', '4本・上面より締結'],
+    },
+  },
+};
+
+function applyCaseUiLang(lang) {
+  currentLang = lang === 'ja' ? 'ja' : 'en';
+  document.documentElement.lang = currentLang;
+  const dict = CASE_I18N[currentLang];
+  const le = document.getElementById('lbl-explode');
+  const lc = document.getElementById('lbl-caps');
+  const lt = document.getElementById('lbl-tags');
+  if (le) le.textContent = dict.explode;
+  if (lc) lc.textContent = dict.caps;
+  if (lt) lt.textContent = dict.labels;
+  if (statusEl && statusEl.parentNode) statusEl.textContent = dict.loading;
+  for (const p of parts) {
+    if (!p.el) continue;
+    const [title, sub] = getPartText(p);
+    p.el.querySelector('b').textContent = title;
+    p.el.querySelector('span').textContent = sub;
+  }
+}
+
+function getPartText(part) {
+  if (currentLang === 'ja') {
+    const entry = CASE_I18N.ja.parts[part.name];
+    if (entry) {
+      let title = entry[0];
+      let sub = entry[1] || part.subEn || '';
+      if (part.name === 'switches' && part.count) sub = `${part.count} × キースイッチ`;
+      if (part.name === 'keycaps' && part.count) sub = `${part.count} × 1u`;
+      if (part.name === 'screws' && part.screwMeta) {
+        const isNylon = String(part.screwMeta.size).toLowerCase().includes('nylon');
+        title = `${part.screwMeta.size.replace('nylon', 'ナイロン')} × ${part.screwMeta.length}`;
+        sub = isNylon ? '4本・上面締結（非磁性）' : '4本・上面より締結';
+      }
+      if (part.name === 'pcb' && part.pcbThickness) {
+        sub = `${part.pcbThickness} mm 厚` + (part.isHe ? '（裏面にホールセンサー配置）' : '');
+      }
+      if (part.name === 'plate' && part.layerMat === 'fr4') sub = `${part.layerThick} mm FR4（基板として製造）`;
+      else if (part.layerMat) {
+        const matMap = {
+          clear: '透明アクリル',
+          frosted: 'すりガラス風アクリル',
+          blue: '青半透明アクリル',
+          eva: 'EVAフォーム',
+          silicone: 'シリコンシート',
+        };
+        sub = `${part.layerThick} mm ${matMap[part.layerMat] || part.layerMat}`;
+      }
+      if (part.name === 'base' && part.isHe) sub = '3 mm 透明アクリル（ナット穴・BOOT穴）';
+      return [title, sub];
+    }
+  }
+  return [part.labelEn, part.subEn];
+}
 
 const stage = document.getElementById('stage');
 const labelsEl = document.getElementById('labels');
@@ -32,6 +141,7 @@ capsBox.checked = flag('caps', true);
 tagsBox.checked = flag('labels', true);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -45,8 +155,10 @@ scene.add(key);
 
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 4000);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+let motionReduced = q.get('reduced') === '1' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.enableDamping = !motionReduced;
 controls.dampingFactor = 0.08;
+if (motionReduced) document.body.classList.add('reduced-motion');
 
 // Everything is built z-up, then tipped over into three's y-up world.
 const world = new THREE.Group();
@@ -58,16 +170,17 @@ world.add(tiltGroup);
 const EXPLODE_STEP = 15; // mm between neighbouring parts at full explode
 const parts = [];        // { group, order, label, sub, anchorZ, optional }
 
-function addPart(name, order, label, sub, anchorZ, optional = false) {
+function addPart(name, order, label, sub, anchorZ, optional = false, meta = {}) {
   const group = new THREE.Group();
   group.name = name;
   tiltGroup.add(group);
-  const part = { group, order, label, sub, anchorZ, optional, el: null };
+  const part = { group, name, order, labelEn: label, subEn: sub, anchorZ, optional, el: null, ...meta };
   if (label) {
     part.el = document.createElement('div');
     part.el.className = 'label';
-    const b = document.createElement('b'); b.textContent = label;
-    const span = document.createElement('span'); span.textContent = sub;
+    const [tLabel, tSub] = getPartText(part);
+    const b = document.createElement('b'); b.textContent = tLabel;
+    const span = document.createElement('span'); span.textContent = tSub;
     part.el.append(b, span);
     labelsEl.appendChild(part.el);
   }
@@ -177,17 +290,23 @@ async function buildGeneric(data) {
     feet.add(f);
   }
   data.layers.forEach((l, i) => {
-    addPart(l.name, l.order, l.label, mm(l), l.z0 + l.thickness / 2).add(acrylicLayer(l, i + 1));
+    addPart(l.name, l.order, l.label, mm(l), l.z0 + l.thickness / 2, false, {
+      isHe: true, layerMat: l.material, layerThick: l.thickness,
+    }).add(acrylicLayer(l, i + 1));
   });
-  const pcb = addPart('pcb', data.pcb.order, data.pcb.label, data.pcb.sub, -data.pcb.thickness / 2);
+  const pcb = addPart('pcb', data.pcb.order, data.pcb.label, data.pcb.sub, -data.pcb.thickness / 2, false, {
+    isHe: true, pcbThickness: data.pcb.thickness,
+  });
   const [swLabel, swSub] = data.switch_label;
-  const switches = addPart('switches', 5.2, swLabel, swSub, 7, true);
-  const caps = addPart('keycaps', 6.2, 'Keycaps', `${data.switches.length} × 1u`, 14, true);
+  const switches = addPart('switches', 5.2, swLabel, swSub, 7, true, { count: data.switches.length });
+  const caps = addPart('keycaps', 6.2, 'Keycaps', `${data.switches.length} × 1u`, 14, true, { count: data.switches.length });
   for (const [x, y] of data.switches) {
     const s = mxSwitch(); s.position.set(x, y, 0); switches.add(s);
     const c = keycap(); c.position.set(x, y, 0); caps.add(c);
   }
-  const screws = addPart('screws', 8.6, `${data.screw.size} × ${data.screw.length}`, '4 ×, from the top', top - 4);
+  const screws = addPart('screws', 8.6, `${data.screw.size} × ${data.screw.length}`, '4 ×, from the top', top - 4, false, {
+    screwMeta: data.screw,
+  });
   for (const [x, y] of data.screws) {
     const s = screw(data.screw.length); s.position.set(x, y, top); screws.add(s);
   }
@@ -218,7 +337,9 @@ async function build() {
     feet.add(f);
   }
 
-  addPart('base', -3, 'Base', mm(L['base']), L['base'].z0 + 1.5).add(acrylicLayer(L['base'], 1));
+  addPart('base', -3, 'Base', mm(L['base']), L['base'].z0 + 1.5, false, {
+    layerMat: L['base'].material, layerThick: L['base'].thickness,
+  }).add(acrylicLayer(L['base'], 1));
 
   const nuts = addPart('nuts', -2, 'M3 nuts', '4 ×, captive in the base', baseTop - 1.2);
   for (const [x, y] of data.screws) {
@@ -227,12 +348,17 @@ async function build() {
     nuts.add(n);
   }
 
-  addPart('bottom-frame', -1, 'Bottom frame', mm(L['bottom-frame']), L['bottom-frame'].z0 + 2.5)
-    .add(acrylicLayer(L['bottom-frame'], 2));
+  addPart('bottom-frame', -1, 'Bottom frame', mm(L['bottom-frame']), L['bottom-frame'].z0 + 2.5, false, {
+    layerMat: L['bottom-frame'].material, layerThick: L['bottom-frame'].thickness,
+  }).add(acrylicLayer(L['bottom-frame'], 2));
 
-  const pcb = addPart('pcb', 0, 'PCB', `${data.pcb.thickness} mm, hot-swap sockets underneath`, -data.pcb.thickness / 2);
+  const pcb = addPart('pcb', 0, 'PCB', `${data.pcb.thickness} mm, hot-swap sockets underneath`, -data.pcb.thickness / 2, false, {
+    pcbThickness: data.pcb.thickness,
+  });
 
-  addPart('top-frame', 1, 'Top frame', mm(L['top-frame']), 1).add(acrylicLayer(L['top-frame'], 3));
+  addPart('top-frame', 1, 'Top frame', mm(L['top-frame']), 1, false, {
+    layerMat: L['top-frame'].material, layerThick: L['top-frame'].thickness,
+  }).add(acrylicLayer(L['top-frame'], 3));
   if (data.washer) {
     const washers = addPart('washers', 1.5, 'M3 washers', `4 ×, ${data.washer} mm, set the plate height`, L['plate'].z0);
     for (const [x, y] of data.screws) {
@@ -241,16 +367,20 @@ async function build() {
       washers.add(w);
     }
   }
-  addPart('plate', 2, 'Switch plate', mm(L['plate']), L['plate'].z0 + 1.5).add(acrylicLayer(L['plate'], 4));
+  addPart('plate', 2, 'Switch plate', mm(L['plate']), L['plate'].z0 + 1.5, false, {
+    layerMat: L['plate'].material, layerThick: L['plate'].thickness,
+  }).add(acrylicLayer(L['plate'], 4));
 
-  const switches = addPart('switches', 3, 'MX switches', '6 ×, 5-pin, hot-swap', 7, true);
-  const caps = addPart('keycaps', 3.7, 'Keycaps', '6 × 1u', 14, true);
+  const switches = addPart('switches', 3, 'MX switches', '6 ×, 5-pin, hot-swap', 7, true, { count: data.switches.length });
+  const caps = addPart('keycaps', 3.7, 'Keycaps', '6 × 1u', 14, true, { count: data.switches.length });
   for (const [x, y] of data.switches) {
     const s = mxSwitch(); s.position.set(x, y, 0); switches.add(s);
     const c = keycap(); c.position.set(x, y, 0); caps.add(c);
   }
 
-  const screws = addPart('screws', 5.8, `M3 × ${data.screw.length} screws`, '4 ×, button head, from the top', top - 4);
+  const screws = addPart('screws', 5.8, `M3 × ${data.screw.length} screws`, '4 ×, button head, from the top', top - 4, false, {
+    screwMeta: data.screw,
+  });
   for (const [x, y] of data.screws) {
     const s = screw(data.screw.length); s.position.set(x, y, top); screws.add(s);
   }
@@ -305,33 +435,52 @@ function frame(data, t) {
   controls.update();
 }
 
-const v = new THREE.Vector3();
+const _v = new THREE.Vector3();
+const _best = { x: -Infinity, y: 0 };
+let stageW = 1, stageH = 1;
 let CORNERS = [[40.64, 36.83], [40.64, -36.83], [-40.64, 36.83], [-40.64, -36.83]];
 function placeLabels(t) {
   const show = tagsBox.checked && t > 0.35;
-  const w = stage.clientWidth, h = stage.clientHeight;
   const shift = num('labelx', 0);
   for (const p of parts) {
     if (!p.el) continue;
-    // Anchor on whichever outline corner is furthest right on screen.
+    // Anchor on whichever outline corner is furthest right on screen (zero per-frame alloc).
     const z = p.anchorZ + p.group.position.z;
-    let best = null;
+    _best.x = -Infinity;
+    _best.y = 0;
     for (const [cx, cy] of CORNERS) {
-      v.set(cx, cy, z).applyMatrix4(tiltGroup.matrixWorld).project(camera);
-      if (!best || v.x > best.x) best = { x: v.x, y: v.y };
+      _v.set(cx, cy, z).applyMatrix4(tiltGroup.matrixWorld).project(camera);
+      if (_v.x > _best.x) {
+        _best.x = _v.x;
+        _best.y = _v.y;
+      }
     }
-    p.el.style.left = `${(best.x * 0.5 + 0.5) * w + 12 + shift}px`;
-    p.el.style.top = `${(-best.y * 0.5 + 0.5) * h}px`;
+    p.el.style.left = `${(_best.x * 0.5 + 0.5) * stageW + 12 + shift}px`;
+    p.el.style.top = `${(-_best.y * 0.5 + 0.5) * stageH}px`;
     p.el.classList.toggle('on', show && p.group.visible);
   }
 }
 
 function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
+  stageW = stage.clientWidth || 1;
+  stageH = stage.clientHeight || 1;
+  renderer.setSize(stageW, stageH, false);
+  camera.aspect = stageW / stageH;
   camera.updateProjectionMatrix();
 }
+
+function applyMotionMode(reduced) {
+  motionReduced = Boolean(reduced);
+  controls.enableDamping = !motionReduced;
+  document.body.classList.toggle('reduced-motion', motionReduced);
+}
+
+applyCaseUiLang(currentLang);
+window.addEventListener('message', (e) => {
+  if (!e.data) return;
+  if (e.data.type === 'set-lang') applyCaseUiLang(e.data.lang);
+  if (e.data.type === 'set-motion') applyMotionMode(e.data.reduced);
+});
 
 build().then((data) => {
   const setVisible = () => {
@@ -369,6 +518,6 @@ build().then((data) => {
   window.addEventListener('resize', () => { resize(); requestRender(); });
   requestRender();
 }).catch((err) => {
-  statusEl.textContent = `Could not load the model: ${err.message}`;
+  statusEl.textContent = `${CASE_I18N[currentLang].error}${err.message}`;
   console.error(err);
 });

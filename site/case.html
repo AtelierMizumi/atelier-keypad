@@ -4,26 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier6K case — exploded view</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Noto+Sans+JP:wght@400;600;700&display=swap">
 <style>
-  :root { --bg: #030b26; --panel: #061541; --line: #0d2f8f; --text: #d8f4ff; --muted: #8fb2d9; --accent: #38d6ff; }
+  :root { --bg: #030B26; --panel: #061541; --line: #0D2F8F; --text: #F7FBFF; --muted: #9DB8DB; --accent: #38D6FF; --ink: #05060F; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 15px/1.4 "Barlow Semi Condensed", system-ui, sans-serif; overflow: hidden; }
+    font: 15px/1.45 "Be Vietnam Pro", "Noto Sans JP", system-ui, sans-serif; overflow: hidden; }
   body.light { --bg: #ffffff; --panel: #f3f5f4; --line: #d5dbd8; --text: #17211c; --muted: #55635c; --accent: #8a6d00; }
   #stage { position: absolute; inset: 0; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   #labels { position: absolute; inset: 0; pointer-events: none; }
   .label { position: absolute; transform: translateY(-50%); white-space: nowrap; padding-left: 46px;
-    opacity: 0; transition: opacity .2s; }
-  .label::before { content: ""; position: absolute; left: 0; top: 50%; width: 38px; border-top: 1px solid var(--muted); }
-  .label b { display: block; font-weight: 600; }
-  .label span { color: var(--muted); font-size: 12px; }
+    font-size: 13px; line-height: 1.25; opacity: 0; transition: opacity .2s; }
+  .label::before { content: ""; position: absolute; left: 3px; top: 50%; width: 35px; border-top: 1.5px solid var(--accent); }
+  .label::after { content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 6px;
+    background: var(--accent); transform: translateY(-50%) rotate(45deg); }
+  .label b { display: block; font-weight: 700; color: var(--text); }
+  .label span { color: var(--muted); font-size: 11px; }
   .label.on { opacity: 1; }
-  #ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 14px; align-items: center;
-    flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 0; border-left: 3px solid var(--accent);
-    background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(8px); }
-  #ui label { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+  body.reduced-motion .label { transition: none; }
+  #ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 16px; align-items: center;
+    flex-wrap: wrap; padding: 10px 18px; border: 0; border-radius: 0; border-left: 4px solid var(--accent);
+    background: rgb(6 21 65 / 0.88); backdrop-filter: blur(8px);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+  #ui label { display: flex; gap: 8px; align-items: center; color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; }
   #explode { width: min(46vw, 320px); accent-color: var(--accent); }
   #ui input[type=checkbox] { accent-color: var(--accent); }
   #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); }
@@ -38,9 +42,9 @@
 <div id="labels"></div>
 <div id="status">Loading model…</div>
 <div id="ui">
-  <label>Explode <input id="explode" type="range" min="0" max="1" step="0.01" value="1"></label>
-  <label><input id="caps" type="checkbox" checked> Switches &amp; keycaps</label>
-  <label><input id="tags" type="checkbox" checked> Labels</label>
+  <label><span id="lbl-explode">Explode</span> <input id="explode" type="range" min="0" max="1" step="0.01" value="1"></label>
+  <label><input id="caps" type="checkbox" checked> <span id="lbl-caps">Switches &amp; keycaps</span></label>
+  <label><input id="tags" type="checkbox" checked> <span id="lbl-tags">Labels</span></label>
 </div>
 <script type="module" src="case.js"></script>
 </body>
