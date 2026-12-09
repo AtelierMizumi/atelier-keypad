@@ -8,8 +8,8 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 
 | Resource | Link | Notes |
 |---|---|---|
-| **Interactive 3D & BOM Showcase (EN)** | https://blog.minhthuan.dev/atelier-keypad/ | 3D PCB/Case, KiCanvas schematic/layout, Rapid Trigger simulator, client-side ZIP & BOM CSV |
-| **日本語ショーケース（HDK様・企業向け）** | https://blog.minhthuan.dev/atelier-keypad/?lang=ja#rev2 | 日本語UI・3Dケース分解ビュー・部品表（BOM）・ガーバー／DXF直接ダウンロード |
+| **Interactive 3D & BOM Showcase (EN)** | https://minhthuan.dev/atelier-keypad/ | 3D PCB/Case, KiCanvas schematic/layout, Rapid Trigger simulator, client-side ZIP & BOM CSV |
+| **日本語ショーケース（HDK様・企業向け）** | https://minhthuan.dev/atelier-keypad/?lang=ja#rev2 | 日本語UI・3Dケース分解ビュー・部品表（BOM）・ガーバー／DXF直接ダウンロード |
 | **Prebuilt Design & Firmware Releases** | https://github.com/AtelierMizumi/atelier-keypad/releases | Ready-to-order Gerbers, Case DXFs, JLCPCB BOM/CPL, and compiled firmware (`.bin` / `.uf2`) |
 
 > **日本語概要 / Japanese Summary:**
@@ -69,7 +69,7 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 | `firmware/legacy-2022/` | Original 2022 Rev 0 QMK firmware archive |
 | `case/` | Parametric DXF & Three.js JSON generators (`generate.py`, `generate_he.py`, `plate_pcb.py`) and tests |
 | `tools/he_model/`, `tools/pcb_art/`, `tools/glb/` | Magnetic field & budget model, four-tone PCB art generator, and GLB quantization helpers |
-| `site/` | Bilingual EN/JA P3R-styled 3D showcase (`blog.minhthuan.dev/atelier-keypad/`) with client-side ZIP packager |
+| `site/` | Bilingual EN/JA P3R-styled 3D showcase (`minhthuan.dev/atelier-keypad/`) with client-side ZIP packager |
 | `scripts/` | `he.sh`, `rev1.sh`, `fab.sh`, `export.sh`, `export-site-data.py`, `check-assets.sh` |
 | `docs/` | Board specs, bring-up procedure, ordering & sourcing guides, ERC/DRC reports, and renders |
 
