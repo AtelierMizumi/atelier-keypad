@@ -1,0 +1,4 @@
+Part,Designator,Qty,Source
+MX hot-swap,"MX1,MX2,MX3,MX4,MX5,MX6",6,Kailh MX hot-swap socket
+6x6 tact,"SW1,SW2,SW3",3,"6x6 mm THT tact, 13 mm"
+RP2040-Zero,U1,1,"Waveshare RP2040-Zero (castellated, no headers)"
