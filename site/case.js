@@ -22,10 +22,11 @@ function resolveCaseLang() {
   try {
     if (window.parent && window.parent !== window) {
       const parentLang = window.parent.document?.documentElement?.lang;
-      if (parentLang === 'ja' || parentLang === 'en') return parentLang;
+      if (parentLang === 'ja' || parentLang === 'vi' || parentLang === 'en') return parentLang;
     }
   } catch { /* cross-origin parent */ }
-  return q.get('lang') === 'ja' ? 'ja' : 'en';
+  const ql = q.get('lang');
+  return ql === 'ja' || ql === 'vi' ? ql : 'en';
 }
 let currentLang = resolveCaseLang();
 if (q.get('theme') === 'light') document.body.classList.add('light');
@@ -58,6 +59,32 @@ const CASE_I18N = {
       screws: ['M3 screws', null],
     },
   },
+  vi: {
+    loading: 'Đang tải mô hình…',
+    explode: 'Tách lớp',
+    caps: 'Switch & keycap',
+    labels: 'Nhãn',
+    error: 'Không tải được mô hình: ',
+    parts: {
+      pad: ['Miếng đệm cầm', 'Silicone 1.5 mm, phủ kín mặt dưới'],
+      base: ['Đế', null],
+      'lower-wall': ['Thành dưới', 'Acrylic xanh 5 mm; bậc đỡ mạch'],
+      'pcb-ring': ['Vòng mạch', 'Acrylic xanh 2 mm quanh mép mạch'],
+      spacer: ['Miếng đệm', 'Acrylic xanh 2 mm; bậc kẹp mạch'],
+      gasket: ['Gasket', 'Mút EVA 0.5 mm, làm kín nắp'],
+      cover: ['Nắp', 'Xanh mờ 2 mm; là bề mặt trên duy nhất'],
+      'bottom-frame': ['Khung đáy', null],
+      'top-frame': ['Khung trên', null],
+      plate: ['Tấm switch', null],
+      pcb: ['Mạch PCB', null],
+      feet: ['Chân cao su', null],
+      nuts: ['Đai ốc M3', '4 cái, giữ cố định trong đế'],
+      washers: ['Long đen M3', null],
+      switches: ['Switch MX', '6 cái, 5 chân, hot-swap'],
+      keycaps: ['Keycap', null],
+      screws: ['Vít M3', null],
+    },
+  },
   ja: {
     loading: '3Dモデルを読み込み中…',
     explode: '分解',
@@ -87,7 +114,7 @@ const CASE_I18N = {
 };
 
 function applyCaseUiLang(lang) {
-  currentLang = lang === 'ja' ? 'ja' : 'en';
+  currentLang = lang === 'ja' || lang === 'vi' ? lang : 'en';
   document.documentElement.lang = currentLang;
   const dict = CASE_I18N[currentLang];
   const le = document.getElementById('lbl-explode');
@@ -106,6 +133,10 @@ function applyCaseUiLang(lang) {
 }
 
 function getPartText(part) {
+  if (currentLang === 'vi') {
+    const entry = CASE_I18N.vi.parts[part.name];
+    if (entry) return [entry[0], entry[1] ?? part.subEn ?? ''];
+  }
   if (currentLang === 'ja') {
     const entry = CASE_I18N.ja.parts[part.name];
     if (entry) {

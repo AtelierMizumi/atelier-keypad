@@ -1,8 +1,8 @@
 // Revision switcher, bilingual JA/EN UI, BOM/Fab/Download renderers, and rapid-trigger demo.
-import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209c';
-import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209c';
-import { applyI18n, resolveInitialLang, t } from './i18n.js?v=20261209c';
-import { downloadZipFromUrls } from './zip.js?v=20261209c';
+import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209d';
+import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209d';
+import { applyI18n, isLang, resolveInitialLang, t } from './i18n.js?v=20261209d';
+import { downloadZipFromUrls } from './zip.js?v=20261209d';
 
 const ASSET_VERSION = '20261209c';
 const DEFAULT_REV = '2';
@@ -411,7 +411,7 @@ function renderDynamicSections() {
 
 // ------------------------------------------------------------ Language control
 function setLanguage(lang, updateUrl = true) {
-  currentLang = lang === 'ja' ? 'ja' : 'en';
+  currentLang = isLang(lang) ? lang : 'en';
   try { localStorage.setItem('atelier6k_lang', currentLang); } catch { /* ignore */ }
   if (updateUrl) {
     const url = new URL(location.href);
