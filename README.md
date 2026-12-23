@@ -8,7 +8,7 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 
 | Resource | Link | Notes |
 |---|---|---|
-| **Interactive 3D & BOM Showcase (EN)** | https://minhthuan.dev/atelier-keypad/ | 3D PCB/Case, KiCanvas schematic/layout, Rapid Trigger simulator, client-side ZIP & BOM CSV |
+| **Interactive 3D & BOM Showcase (EN)** | https://minhthuan.dev/atelier-keypad/ | Playable 3D hero (type on the pad), case explode demo, two-key rapid-trigger demo, KiCanvas schematic/layout, client-side ZIP & BOM CSV |
 | **日本語ショーケース（HDK様・企業向け）** | https://minhthuan.dev/atelier-keypad/?lang=ja#rev2 | 日本語UI・3Dケース分解ビュー・部品表（BOM）・ガーバー／DXF直接ダウンロード |
 | **Prebuilt Design & Firmware Releases** | https://github.com/AtelierMizumi/atelier-keypad/releases | Ready-to-order Gerbers, Case DXFs, JLCPCB BOM/CPL, and compiled firmware (`.bin` / `.uf2`) |
 
