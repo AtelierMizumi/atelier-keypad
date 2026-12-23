@@ -3,18 +3,15 @@ import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209d';
 import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209d';
 import { applyI18n, isLang, resolveInitialLang, t } from './i18n.js?v=20261209d';
 import { downloadZipFromUrls } from './zip.js?v=20261209d';
+import { createHero, keyLayout } from './hero.js?v=20261209d';
 
 const ASSET_VERSION = '20261209c';
 const DEFAULT_REV = '2';
-const REVS = {
-  0: { model: `assets/atelier6k.glb?v=${ASSET_VERSION}`, poster: `assets/pcb-iso.png?v=${ASSET_VERSION}`, orbit: '30deg 55deg auto' },
-  1: { model: `assets/atelier6k-rev1.glb?v=${ASSET_VERSION}`, poster: `assets/rev1-pcb-top.png?v=${ASSET_VERSION}`, orbit: '30deg 55deg auto' },
-  2: { model: `assets/atelier6k-he.glb?v=${ASSET_VERSION}`, poster: `assets/rev2-pcb-top.png?v=${ASSET_VERSION}`, orbit: '330deg 55deg auto' },
-};
+const REVS = ['0', '1', '2'];
 
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const show = document.querySelector('.show');
-const model = document.getElementById('model');
+const heroHint = document.getElementById('hero-hint');
 const numeral = document.querySelector('.numeral');
 
 let currentLang = resolveInitialLang();
@@ -28,6 +25,17 @@ let motionMode = (() => {
   } catch { return 'auto'; }
 })();
 const bomFilterState = { 0: 'all', 1: 'all', 2: 'all' };
+const bomOpen = { 0: false, 1: false, 2: false };
+
+const hero = createHero({
+  show,
+  keysEl: document.querySelector('.hero-keys'),
+  version: ASSET_VERSION,
+  label: (k) => t(currentLang, 'heroKeyAria', { k }),
+  title: () => t(currentLang, 'heroTitle'),
+  lang: () => currentLang,
+  reduced: isMotionReduced,
+});
 
 function isMotionReduced() {
   return motionMode === 'reduced' || (motionMode === 'auto' && reducedQuery.matches);
@@ -39,10 +47,7 @@ function applyMotionState() {
   for (const btn of document.querySelectorAll('[data-set-motion]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.setMotion === motionMode));
   }
-  if (model) {
-    if (red) model.removeAttribute('auto-rotate');
-    else model.setAttribute('auto-rotate', '');
-  }
+  hero.sync();
   for (const f of document.querySelectorAll('iframe.case-view')) {
     if (f.getAttribute('src')) f.contentWindow?.postMessage({ type: 'set-motion', reduced: red }, '*');
   }
@@ -143,7 +148,7 @@ function wake(article) {
 }
 
 function select(rev, animate) {
-  if (!(rev in REVS)) rev = DEFAULT_REV;
+  if (!REVS.includes(rev)) rev = DEFAULT_REV;
   currentRev = rev;
   document.body.dataset.rev = rev;
   numeral.textContent = rev;
@@ -156,17 +161,24 @@ function select(rev, animate) {
     art.hidden = !on;
     if (on) wake(art);
   }
-  const r = REVS[rev];
-  if (model.getAttribute('src') !== r.model) {
-    model.setAttribute('poster', r.poster);
-    model.setAttribute('camera-orbit', r.orbit);
-    model.setAttribute('src', r.model);
-  }
+  hero.select(rev);
+  updateHeroHint();
   if (animate && !isMotionReduced()) {
     show.classList.remove('wipe');
     void show.offsetWidth;
     show.classList.add('wipe');
   }
+}
+
+function updateHeroHint() {
+  heroHint.textContent = t(currentLang, `heroHint${keyLayout(currentRev).length}`);
+}
+
+/** The parts list starts folded; links to #bom-revN unfold it. */
+function openBom(rev) {
+  bomOpen[rev] = true;
+  const details = document.querySelector(`[data-bom-mount="${rev}"] details`);
+  if (details) details.open = true;
 }
 
 function parseHash() {
@@ -179,15 +191,25 @@ function handleHash(animate) {
   const { rev, anchor } = parseHash();
   select(rev, animate);
   if (anchor) {
+    if (anchor.startsWith('bom-')) openBom(rev);
     const target = document.getElementById(anchor);
     mountEmbed(target);
     requestAnimationFrame(() => {
-      target?.scrollIntoView({ behavior: isMotionReduced() ? 'auto' : 'smooth', block: 'start' });
+      target?.scrollIntoView({ behavior: animate && !isMotionReduced() ? 'smooth' : 'instant', block: 'start' });
     });
   }
 }
 
 addEventListener('hashchange', () => handleHash(true));
+// Clicking a BOM link again after folding the list fires no hashchange.
+document.addEventListener('click', (e) => {
+  const rev = e.target.closest?.('a[href^="#bom-rev"]')?.getAttribute('href').slice(-1);
+  if (rev) openBom(rev);
+  // The comparison table sits at the end of the page, far from the pad it previews.
+  if (e.target.closest?.('.ov-actions a[href^="#rev"]')) {
+    scrollTo({ top: 0, behavior: isMotionReduced() ? 'instant' : 'smooth' });
+  }
+});
 
 // ------------------------------------------------------------ Dynamic renderers
 function renderDownloadSection(revId) {
@@ -280,6 +302,8 @@ function renderBomSection(revId) {
       <span class="${noticeBadgeClass}">${escHtml(t(currentLang, noticeTag))}</span>
       <span>${escHtml(t(currentLang, `bomNotice${revId}`))}</span>
     </div>
+    <details class="bom-details"${bomOpen[revId] ? ' open' : ''}>
+    <summary>${escHtml(t(currentLang, 'bomToggle', { n: rev.bom.length }))}</summary>
     <div class="bom-toolbar">
       <div class="bom-filters" role="group" aria-label="BOM category filter">
         ${filters.map(([k, lbl]) => `<button type="button" class="pill-btn" data-bom-cat="${k}" aria-pressed="${String(filter === k)}">${escHtml(t(currentLang, lbl))}</button>`).join('')}
@@ -320,8 +344,11 @@ function renderBomSection(revId) {
         </tbody>
       </table>
     </div>
+    </details>
   `;
 
+  const details = mount.querySelector('details');
+  details.addEventListener('toggle', () => { bomOpen[revId] = details.open; });
   for (const btn of mount.querySelectorAll('[data-bom-cat]')) {
     btn.addEventListener('click', () => {
       bomFilterState[revId] = btn.dataset.bomCat;
@@ -422,6 +449,8 @@ function setLanguage(lang, updateUrl = true) {
   if (hudHandle) hudHandle.stop();
   hudHandle = mountHud(document.querySelector('.hud'), { locale: currentLang, tick: 60000 });
 
+  hero.sync();
+  updateHeroHint();
   renderDynamicSections();
   drawRapidTriggerGrid();
   drawRapidTrigger();
@@ -553,6 +582,16 @@ depthIn.addEventListener('input', () => {
 sensIn.addEventListener('change', drawRapidTrigger);
 
 // ------------------------------------------------------------ Init
+// File sections and web fonts change heights after load, so land on a deep link again
+// each time, until the visitor starts moving around on their own.
+let visitorMoved = false;
+for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'hashchange']) {
+  addEventListener(type, () => { visitorMoved = true; }, { once: true, passive: true });
+}
+function settleDeepLink() {
+  const { anchor } = parseHash();
+  if (anchor && !visitorMoved) document.getElementById(anchor)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
 setLanguage(currentLang, false);
 handleHash(false);
 nav.select(Math.max(0, menuLinks.findIndex((a) => a.dataset.rev === currentRev)), false);
@@ -562,6 +601,8 @@ fetch(`data/showcase-data.json?v=${ASSET_VERSION}`)
   .then((data) => {
     showcaseData = data;
     renderDynamicSections();
+    settleDeepLink();
+    document.fonts?.ready.then(settleDeepLink);
   })
   .catch((err) => {
     console.error('Failed to load showcase-data.json:', err);

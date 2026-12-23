@@ -27,7 +27,7 @@ html[lang="ja"] {
   --display-ja: "Noto Sans JP", "Barlow Condensed", sans-serif;
 }
 
-body { font: 17px/1.62 var(--body); color: var(--ice); background: var(--abyss); overflow-x: hidden; }
+body { font: 17px/1.62 var(--body); color: var(--ice); overflow-x: hidden; } /* html paints the base colour; a background here would hide .sea */
 html[lang="ja"] body { line-height: 1.75; word-break: auto-phrase; overflow-wrap: anywhere; }
 
 /* Skewed display type already leans; keep it upright so it does not lean twice. */
@@ -65,7 +65,9 @@ html[lang="ja"] h2 { font-family: var(--display-ja); letter-spacing: .02em; line
 .hud-date { font: 900 34px/1 var(--display); color: var(--white); }
 .hud-day { font: 700 18px/1 var(--display); color: var(--cyan); }
 .hud-phase { grid-column: 1 / -1; font-size: 13px; color: var(--muted); padding-top: 3px; }
-.moon { width: 34px; height: 34px; }
+.moon { width: 34px; height: 34px; transform: skewX(calc(-1 * var(--lean))); } /* undo the .hud lean */
+.moon-dark { fill: var(--tide); }
+.moon-lit { fill: var(--ice); }
 
 .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lang-switch, .motion-switch {
@@ -88,6 +90,17 @@ html[lang="ja"] h2 { font-family: var(--display-ja); letter-spacing: .02em; line
   border: 0; border-left: 2px solid var(--muted); background: rgb(6 21 65 / .88); color: var(--white);
   font: 700 12.5px/1 var(--body); padding: 7px 12px; cursor: pointer; transform: skewX(var(--lean));
   transition: background .12s, color .12s;
+}
+.opts { position: relative; z-index: 5; }
+.opts summary {
+  list-style: none; cursor: pointer; font: 700 12.5px/1 var(--body); color: var(--ice); padding: 7px 12px;
+  background: rgb(6 21 65 / .88); border-left: 2px solid var(--muted); transform: skewX(var(--lean));
+}
+.opts summary::-webkit-details-marker { display: none; }
+.opts summary:hover, .opts[open] summary { background: var(--white); color: var(--ink); }
+.opts-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 10px; justify-items: start;
+  padding: 14px 20px; background: var(--sea); border-left: 4px solid var(--cyan); width: max-content; max-width: calc(100vw - 32px);
 }
 .share-btn:hover { background: var(--cyan); color: var(--ink); border-left-color: var(--cyan); }
 .gh { font-weight: 700; color: var(--cyan); white-space: nowrap; font-size: 14px; text-decoration: none; }
@@ -132,7 +145,7 @@ html[lang="ja"] h2 { font-family: var(--display-ja); letter-spacing: .02em; line
 .menu a:not([aria-current="true"]) .tag { color: transparent; -webkit-text-stroke: 2px var(--ice); }
 .menu a:not([aria-current="true"]):hover .tag { color: var(--cyan); -webkit-text-stroke: 0; }
 
-.show { position: relative; height: min(66vh, 600px); }
+.show { position: relative; height: min(74vh, 660px); }
 .numeral {
   position: absolute; right: -2%; top: 50%; transform: translateY(-52%) skewX(var(--lean));
   font: 900 clamp(300px, 48vw, 680px)/.8 var(--display); color: var(--tide); opacity: .55;
@@ -142,7 +155,28 @@ html[lang="ja"] h2 { font-family: var(--display-ja); letter-spacing: .02em; line
   content: ""; position: absolute; left: 6%; right: -4%; top: 58%; height: 10px; background: var(--cyan);
   transform: rotate(var(--lean)); box-shadow: 0 0 28px rgb(56 214 255 / .55); pointer-events: none; opacity: .9; z-index: 0;
 }
-model-viewer, .concept { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; z-index: 1; }
+.hero-pad { position: absolute; inset: 0 0 92px; z-index: 1; }
+.hero-poster, .hero-slot, .hero-view { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.hero-poster { object-fit: contain; transition: opacity .25s; pointer-events: none; }
+.hero-view { opacity: 0; transition: opacity .25s; color-scheme: dark; background: transparent; }
+.show.is-live .hero-view { opacity: 1; }
+.show.is-live .hero-poster { opacity: 0; }
+
+/* Key overlay, like the one osu! draws while you play */
+.hero-play { position: absolute; inset: auto 0 0; z-index: 2; display: grid; justify-items: center; gap: 8px; }
+.hero-keys { display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; transform: skewX(var(--lean)); }
+.hero-key {
+  display: flex; justify-content: space-between; align-items: baseline; padding: 6px 12px 7px; cursor: pointer;
+  border: 0; border-left: 3px solid var(--cyan); background: rgb(6 21 65 / .92); color: var(--white);
+  font: 700 13px/1 var(--mono); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.hero-key b { font: 900 24px/1 var(--display); }
+.hero-key:hover { background: var(--tide); }
+.hero-key.is-down { background: var(--cyan); color: var(--ink); border-left-color: var(--white); transform: translateY(3px); }
+.hero-hint { margin: 0; font-size: 13.5px; color: var(--ice); text-align: center; }
+.hero-render { color: var(--muted); margin-left: 8px; }
+
+.concept { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; z-index: 1; }
 .concept { object-fit: contain; padding: 4%; }
 .concept-svg { width: 100%; height: auto; display: block; font-family: var(--body); }
 
@@ -208,7 +242,8 @@ h2::before {
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 32px), calc(100% - 32px) 100%, 0 100%);
 }
 .art { margin: 0; max-width: 900px; }
-.art img { width: 100%; }
+#art-rev2 .art { max-width: 1200px; }
+.art img { width: 100%; image-rendering: pixelated; } /* one image pixel is one 0.1 mm step on the board */
 .rev-head { max-width: 920px; margin: 16px 0 24px; }
 .lede { font-size: 19.5px; max-width: 68ch; margin: 0 0 24px; color: var(--ice); }
 .sub { color: var(--muted); max-width: 76ch; margin: 0 0 18px; }
@@ -231,6 +266,19 @@ h2::before {
 .rev-jump a:hover, .rev-jump a:focus-visible {
   color: var(--ink); background: var(--white); border-bottom-color: var(--cyan);
 }
+
+/* ------------------------------------------------------------ files and build notes */
+.build { margin-top: 84px; padding-top: 4px; border-top: 4px solid var(--cyan); }
+.build-title { margin-top: 32px; }
+.build section h2 {
+  display: block; padding: 0; margin: 44px 0 14px; color: var(--white); font-size: clamp(23px, 2.4vw, 30px);
+}
+.build section h2::before { content: none; }
+.bom-details summary {
+  display: inline-block; cursor: pointer; font-weight: 700; color: var(--ink); background: var(--white);
+  padding: 10px 16px; box-shadow: 4px 4px 0 var(--cyan); margin-bottom: 18px;
+}
+.bom-details summary:hover { background: var(--cyan); box-shadow: 4px 4px 0 var(--white); }
 
 /* ------------------------------------------------------------ download pack */
 .dl-grid {
@@ -389,6 +437,26 @@ footer {
   .numeral { font-size: 62vw; }
   .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
   .dl-grid, .spec-cards { grid-template-columns: 1fr; }
+  .top-actions { position: relative; z-index: 5; }
+  .opts { position: static; }
+  .opts-panel { left: 0; right: auto; }
+  .hero-keys { grid-template-columns: repeat(3, minmax(84px, 104px)); }
+  .hero-key { padding: 10px 12px; }
+  .show { height: auto; }
+  .hero-pad { position: relative; inset: auto; height: min(46vh, 400px); }
+  .hero-play { position: relative; inset: auto; padding-top: 10px; }
+  .hero-render { display: block; margin: 2px 0 0; }
+  .show::after { top: 36%; }
+
+  /* Comparison table becomes one card per revision */
+  .ov-table thead { display: none; }
+  .ov-table, .ov-table tbody, .ov-table tr, .ov-table td { display: block; }
+  .ov-table tr { padding: 14px 16px 16px; border-bottom: 2px solid rgb(56 214 255 / .4); }
+  .ov-table tr:last-child { border-bottom: 0; }
+  .ov-table td { padding: 5px 0; border: 0; }
+  .ov-table td:first-child { font-size: 18px; }
+  .ov-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; color: var(--cyan); }
+  .ov-table .badge { white-space: normal; }
   .findings li { grid-template-columns: 80px 1fr; }
   .bom-notice { flex-direction: column; gap: 6px; }
 }

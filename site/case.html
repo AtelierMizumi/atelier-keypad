@@ -33,6 +33,11 @@
   #ui input[type=checkbox] { accent-color: var(--accent); }
   #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); }
   body.bare #ui { display: none; }
+  /* Same color-scheme as the page, or browsers put an opaque backdrop behind the frame. */
+  html.hero { color-scheme: dark; }
+  html.hero, html.hero body { background: transparent; }
+  html.hero canvas { cursor: grab; touch-action: pan-y; }
+  html.hero #status { display: none; }
 </style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
