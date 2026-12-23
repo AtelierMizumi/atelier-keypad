@@ -7,16 +7,14 @@
 <meta name="description" content="Atelier6K: an open-hardware osu! keypad across three revisions. Rev 0 (2022 CV original), Rev 1 (RP2040 mechanical), and Atelier6K HE Rev 2.0 (8 kHz Hall-effect rapid trigger). Preview in 3D and download design data & BOMs.">
 <meta property="og:title" content="Atelier6K">
 <meta property="og:description" content="An osu! keypad in three revisions. Explore the boards and cases in 3D, and download KiCad, Gerbers, DXF, and BOMs.">
-<meta property="og:image" content="assets/rev2-pcb-top.png?v=20261209d">
+<meta property="og:image" content="https://minhthuan.dev/atelier-keypad/assets/rev2-pcb-top.png?v=20261209d">
 <meta name="theme-color" content="#061541">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23061541%27/%3E%3Cpath d=%27M6 26 20 4h6L12 26z%27 fill=%27%2338d6ff%27/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="assets/rev2-pcb-top.png?v=20261209d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="vendor/atelier-ds/atelier-ds.css?v=20261209d">
 <link rel="stylesheet" href="style.css?v=20261209d">
-<script type="module" src="vendor/model-viewer.min.js?v=20261209d"></script>
 <script type="module" src="app.js?v=20261209d"></script>
 </head>
 <body data-rev="2">
@@ -38,13 +36,18 @@
       <button type="button" data-set-lang="vi" aria-pressed="false" lang="vi">VI</button>
       <button type="button" data-set-lang="ja" aria-pressed="false">日本語</button>
     </div>
-    <div class="motion-switch" role="group" aria-label="Motion">
-      <span class="ctrl-lbl" data-i18n="motionLabel">Motion</span>
-      <button type="button" data-set-motion="auto" aria-pressed="true" data-i18n="motionAuto">Auto</button>
-      <button type="button" data-set-motion="full" aria-pressed="false" data-i18n="motionFull">Full</button>
-      <button type="button" data-set-motion="reduced" aria-pressed="false" data-i18n="motionReduced">Reduced</button>
-    </div>
-    <button type="button" class="share-btn" id="share-btn" data-i18n="shareBtn">Copy share link</button>
+    <details class="opts">
+      <summary data-i18n="optsLabel">Options</summary>
+      <div class="opts-panel">
+        <div class="motion-switch" role="group" aria-label="Motion">
+          <span class="ctrl-lbl" data-i18n="motionLabel">Motion</span>
+          <button type="button" data-set-motion="auto" aria-pressed="true" data-i18n="motionAuto">Auto</button>
+          <button type="button" data-set-motion="full" aria-pressed="false" data-i18n="motionFull">Full</button>
+          <button type="button" data-set-motion="reduced" aria-pressed="false" data-i18n="motionReduced">Reduced</button>
+        </div>
+        <button type="button" class="share-btn" id="share-btn" data-i18n="shareBtn">Copy share link</button>
+      </div>
+    </details>
     <a class="gh" href="https://github.com/AtelierMizumi/atelier-keypad" data-i18n="ghLink">Source on GitHub</a>
   </div>
 </header>
@@ -68,72 +71,14 @@
 
   <div class="show">
     <span class="numeral" aria-hidden="true">2</span>
-    <model-viewer id="model" poster="assets/rev2-pcb-top.png?v=20261209d"
-      alt="Interactive 3D model of the selected Atelier6K board"
-      data-i18n-attr="alt:modelAlt"
-      camera-controls auto-rotate auto-rotate-delay="1200" rotation-per-second="16deg"
-      shadow-intensity="0.7" exposure="0.6" tone-mapping="neutral"
-      camera-orbit="330deg 55deg auto" interaction-prompt="none" reveal="auto"></model-viewer>
-  </div>
-</section>
-
-<!-- ======================================================== OVERVIEW MATRIX -->
-<section class="overview" aria-labelledby="ov-heading">
-  <div class="ov-head">
-    <h2 id="ov-heading" data-i18n="ovTitle">Project Evolution &amp; Revision Guide</h2>
-    <p class="sub ov-lead" data-i18n="ovLead">Atelier6K began in 2022 as a self-taught high-school hobby project (Rev 0, listed on my CV)...</p>
-  </div>
-  <div class="table-wrap">
-    <table class="data-table ov-table">
-      <thead>
-        <tr>
-          <th data-i18n="ovColModel">Revision / Name</th>
-          <th data-i18n="ovColRole">Status &amp; Role</th>
-          <th data-i18n="ovColMcu">MCU &amp; Firmware</th>
-          <th data-i18n="ovColKeys">Keys &amp; Switch</th>
-          <th data-i18n="ovColPcb">PCB &amp; Checks</th>
-          <th data-i18n="ovColAction">Jump to</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr data-ov-rev="2" class="is-recommended">
-          <td><strong data-i18n="ovR2Name">Rev 2.0 · Atelier6K HE</strong></td>
-          <td><span class="badge badge-good" data-i18n="ovR2Role">2026 Analog HE (AI-assisted · Recommended Build Target)</span></td>
-          <td data-i18n="ovR2Mcu">AT32F405CCT7/CBT7 · libhmk 8 kHz USB HS</td>
-          <td data-i18n="ovR2Keys">3 Gateron Magnetic Jade + 2 tact buttons</td>
-          <td data-i18n="ovR2Pcb">76×70 mm, 1.2 mm required · ERC 0 / DRC 0</td>
-          <td class="ov-actions">
-            <a href="#rev2" data-i18n="ovBtnInspect">Preview</a>
-            <a href="#bom-rev2" data-i18n="ovBtnBom">BOM</a>
-            <a href="#dl-rev2" data-i18n="ovBtnDownload">Files</a>
-          </td>
-        </tr>
-        <tr data-ov-rev="1">
-          <td><strong data-i18n="ovR1Name">Rev 1 · Atelier6K Rev 1</strong></td>
-          <td><span class="badge badge-cyan" data-i18n="ovR1Role">2026 Mechanical (AI-assisted · Ready to prototype)</span></td>
-          <td data-i18n="ovR1Mcu">RP2040-Zero · QMK/VIA 1000 Hz</td>
-          <td data-i18n="ovR1Keys">6 MX hot-swap + 3 buttons (direct pins)</td>
-          <td data-i18n="ovR1Pcb">81.3×73.7 mm, 1.6 mm + FR4 plate · ERC 0 / DRC 0</td>
-          <td class="ov-actions">
-            <a href="#rev1" data-i18n="ovBtnInspect">Preview</a>
-            <a href="#bom-rev1" data-i18n="ovBtnBom">BOM</a>
-            <a href="#dl-rev1" data-i18n="ovBtnDownload">Files</a>
-          </td>
-        </tr>
-        <tr data-ov-rev="0">
-          <td><strong data-i18n="ovR0Name">Rev 0 · Atelier6K</strong></td>
-          <td><span class="badge badge-muted" data-i18n="ovR0Role">2022 CV Original (Record only — do not fabricate)</span></td>
-          <td data-i18n="ovR0Mcu">ATmega32U4 (16 MHz) · QMK/VIA</td>
-          <td data-i18n="ovR0Keys">6 MX + 3 buttons (3×3 diode matrix)</td>
-          <td data-i18n="ovR0Pcb">81×74 mm · ERC 7 / DRC 240 errors</td>
-          <td class="ov-actions">
-            <a href="#rev0" data-i18n="ovBtnInspect">Preview</a>
-            <a href="#bom-rev0" data-i18n="ovBtnBom">BOM</a>
-            <a href="#dl-rev0" data-i18n="ovBtnDownload">Files</a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="hero-pad">
+      <img class="hero-poster" src="assets/hero-rev2.webp?v=20261209d" alt="" width="1200" height="900" fetchpriority="high">
+      <div class="hero-slot"></div>
+    </div>
+    <div class="hero-play">
+      <div class="hero-keys" role="group" aria-label="Keys" data-i18n-attr="aria-label:heroKeysLabel"></div>
+      <p class="hero-hint"><span id="hero-hint">Tap Z X C, or touch the keys</span> <span class="hero-render" data-i18n="heroRender">3D render, not built yet</span></p>
+    </div>
   </div>
 </section>
 
@@ -152,29 +97,26 @@
   </header>
 
   <nav class="rev-jump" aria-label="Section navigation">
-    <a href="#dl-rev0" data-i18n="jumpDownload">Design Files</a>
-    <a href="#bom-rev0" data-i18n="jumpBom">BOM</a>
-    <a href="#fab-rev0" data-i18n="jumpFab">Fab Specs</a>
-    <a href="#case-rev0" data-i18n="jumpCase">3D Case</a>
-    <a href="#ki-rev0" data-i18n="jumpKicanvas">KiCanvas</a>
-    <a href="#review-rev0" data-i18n="jumpReview">Review</a>
+    <a href="#case-rev0" data-i18n="jumpCase"></a>
+    <a href="#ki-rev0" data-i18n="jumpKicanvas"></a>
+    <a href="#review-rev0" data-i18n="jumpReview"></a>
+    <a href="#dl-rev0" data-i18n="jumpDownload"></a>
+    <a href="#bom-rev0" data-i18n="jumpBom"></a>
+    <a href="#fab-rev0" data-i18n="jumpFab"></a>
   </nav>
 
-  <section id="dl-rev0" class="dl-section" data-dl-mount="0"></section>
-  <section id="bom-rev0" class="bom-section" data-bom-mount="0"></section>
-  <section id="fab-rev0" class="fab-section" data-fab-mount="0"></section>
-
-  <section id="case-rev0">
-    <h2 data-i18n="r0CaseTitle">Acrylic case, exploded</h2>
-    <p class="sub" data-i18n="r0CaseSub">Five layers clamp the board with four M3 screws. Drag the slider to pull the stack apart.</p>
-    <iframe class="case-view" data-src="case.html?v=20261209d" title="Exploded view of the rev 0 case" data-i18n-attr="title:r0CaseIframeTitle"></iframe>
-    <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/tree/revamp/case/dxf" data-i18n="r0DxfLink">DXF cut files (GitHub)</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/revamp/docs/case.md" data-i18n="r0CaseNotesLink">Case notes</a></p>
-  </section>
-
-  <section id="ki-rev0">
-    <h2 data-i18n="r0KiTitle">Schematic and board</h2>
-    <p class="sub" data-i18n="r0KiSub">The original KiCad 6 files in KiCanvas. Click a part or a net to inspect it.</p>
-    <div class="kicanvas" data-sources="kicad/atelier6k.kicad_sch kicad/atelier6k.kicad_pcb"></div>
+  <section class="split" id="case-rev0">
+    <div class="split-copy">
+      <h2 data-i18n="r0CaseTitle">Acrylic case, exploded</h2>
+      <p class="sub" data-i18n="r0CaseSub">Five layers clamp the board with four M3 screws.</p>
+    </div>
+    <div class="split-stage"><iframe class="case-view" data-src="case.html?embed=1&v=20261209d" title="Exploded view of the rev 0 case" data-i18n-attr="title:r0CaseIframeTitle"></iframe></div>
+    <div class="split-controls case-panel">
+      <button type="button" class="btn-primary case-toggle" data-i18n="caseOpen">Take it apart</button>
+      <div class="case-layers"></div>
+      <p class="case-detail" data-i18n="caseHint">Pick a layer to find it in the model.</p>
+      <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/tree/revamp/case/dxf" data-i18n="r0DxfLink">DXF cut files (GitHub)</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/revamp/docs/case.md" data-i18n="r0CaseNotesLink">Case notes</a></p>
+    </div>
   </section>
 
   <section>
@@ -184,6 +126,12 @@
       <figure><a href="assets/pcb-bottom.png?v=20261209d"><img loading="lazy" src="assets/pcb-bottom.png?v=20261209d" alt="Rev 0 PCB, bottom" width="2000" height="1500"></a><figcaption data-i18n="r0Render2Cap">Bottom: MCU, sockets, diodes</figcaption></figure>
       <figure><a href="assets/case-exploded.png?v=20261209d"><img loading="lazy" src="assets/case-exploded.png?v=20261209d" alt="Rev 0 case exploded" width="1600" height="1300"></a><figcaption data-i18n="r0Render3Cap">The full stack</figcaption></figure>
     </div>
+  </section>
+
+  <section id="ki-rev0">
+    <h2 data-i18n="r0KiTitle">Schematic and board</h2>
+    <p class="sub" data-i18n="r0KiSub">The original KiCad 6 files in KiCanvas. Click a part or a net to inspect it.</p>
+    <div class="kicanvas" data-sources="kicad/atelier6k.kicad_sch kicad/atelier6k.kicad_pcb"></div>
   </section>
 
   <section id="review-rev0">
@@ -200,6 +148,14 @@
     </ul>
     <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/build/order-plan.md" data-i18n="r0OrderPlanLink">Order plan for all three revisions</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/revamp/docs/rev0-review.md" data-i18n="r0ReviewLink">Read the full rev 0 review</a></p>
   </section>
+
+  <div class="build" id="build-rev0">
+    <h2 class="build-title" data-i18n="buildTitle">Files and build notes</h2>
+    <p class="sub" data-i18n="buildSub">Everything I used to design this one, if you want to look closer or make your own.</p>
+  <section id="dl-rev0" class="dl-section" data-dl-mount="0"></section>
+  <section id="bom-rev0" class="bom-section" data-bom-mount="0"></section>
+  <section id="fab-rev0" class="fab-section" data-fab-mount="0"></section>
+  </div>
 </article>
 
 <!-- ======================================================== REV 1 -->
@@ -217,23 +173,26 @@
   </header>
 
   <nav class="rev-jump" aria-label="Section navigation">
-    <a href="#dl-rev1" data-i18n="jumpDownload">Design Files</a>
-    <a href="#bom-rev1" data-i18n="jumpBom">BOM</a>
-    <a href="#fab-rev1" data-i18n="jumpFab">Fab Specs</a>
-    <a href="#case-rev1" data-i18n="jumpCase">3D Case</a>
-    <a href="#ki-rev1" data-i18n="jumpKicanvas">KiCanvas</a>
-    <a href="#eval-rev1" data-i18n="jumpEval">Assessment</a>
+    <a href="#case-rev1" data-i18n="jumpCase"></a>
+    <a href="#ki-rev1" data-i18n="jumpKicanvas"></a>
+    <a href="#eval-rev1" data-i18n="jumpEval"></a>
+    <a href="#dl-rev1" data-i18n="jumpDownload"></a>
+    <a href="#bom-rev1" data-i18n="jumpBom"></a>
+    <a href="#fab-rev1" data-i18n="jumpFab"></a>
   </nav>
 
-  <section id="dl-rev1" class="dl-section" data-dl-mount="1"></section>
-  <section id="bom-rev1" class="bom-section" data-bom-mount="1"></section>
-  <section id="fab-rev1" class="fab-section" data-fab-mount="1"></section>
-
-  <section id="case-rev1">
-    <h2 data-i18n="r1CaseTitle">Case for rev 1</h2>
-    <p class="sub" data-i18n="r1CaseSub">The switch plate is 1.6 mm FR4. The module hangs under the board, so the bottom frame opens for it and the base has holes for BOOT and RESET.</p>
-    <iframe class="case-view" data-src="case.html?rev=1&v=20261209d" title="Exploded view of the rev 1 case" data-i18n-attr="title:r1CaseIframeTitle"></iframe>
-    <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/tree/revamp/case/dxf-rev1" data-i18n="r1DxfLink">DXF cut files (GitHub)</a></p>
+  <section class="split" id="case-rev1">
+    <div class="split-copy">
+      <h2 data-i18n="r1CaseTitle">Case for rev 1</h2>
+      <p class="sub" data-i18n="r1CaseSub">The switch plate is 1.6 mm FR4. The module hangs under the board, so the bottom frame opens for it and the base has holes for BOOT and RESET.</p>
+    </div>
+    <div class="split-stage"><iframe class="case-view" data-src="case.html?rev=1&embed=1&v=20261209d" title="Exploded view of the rev 1 case" data-i18n-attr="title:r1CaseIframeTitle"></iframe></div>
+    <div class="split-controls case-panel">
+      <button type="button" class="btn-primary case-toggle" data-i18n="caseOpen">Take it apart</button>
+      <div class="case-layers"></div>
+      <p class="case-detail" data-i18n="caseHint">Pick a layer to find it in the model.</p>
+      <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/tree/revamp/case/dxf-rev1" data-i18n="r1DxfLink">DXF cut files (GitHub)</a></p>
+    </div>
   </section>
 
   <section>
@@ -266,6 +225,14 @@
     <p class="sub" data-i18n="r1Note2">Hand-soldered because two-sided assembly at JLCPCB costs more than the parts.</p>
     <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/blob/revamp/docs/rev1-assessment.md" data-i18n="r1AssessLink">Read the assessment</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/revamp/docs/rev1-board.md" data-i18n="r1MakeLink">How rev 1 is made</a></p>
   </section>
+
+  <div class="build" id="build-rev1">
+    <h2 class="build-title" data-i18n="buildTitle">Files and build notes</h2>
+    <p class="sub" data-i18n="buildSub">Everything I used to design this one, if you want to look closer or make your own.</p>
+  <section id="dl-rev1" class="dl-section" data-dl-mount="1"></section>
+  <section id="bom-rev1" class="bom-section" data-bom-mount="1"></section>
+  <section id="fab-rev1" class="fab-section" data-fab-mount="1"></section>
+  </div>
 </article>
 
 <!-- ======================================================== REV 2 -->
@@ -283,35 +250,92 @@
   </header>
 
   <nav class="rev-jump" aria-label="Section navigation">
-    <a href="#dl-rev2" data-i18n="jumpDownload">Design Files</a>
-    <a href="#bom-rev2" data-i18n="jumpBom">BOM</a>
-    <a href="#fab-rev2" data-i18n="jumpFab">Fab Specs</a>
-    <a href="#rt-rev2" data-i18n="jumpRt">Rapid Trigger</a>
-    <a href="#case-rev2" data-i18n="jumpCase">3D Case</a>
-    <a href="#ki-rev2" data-i18n="jumpKicanvas">KiCanvas</a>
-    <a href="#verify-rev2" data-i18n="jumpVerify">Bring-up</a>
+    <a href="#case-rev2" data-i18n="jumpCase"></a>
+    <a href="#rt-rev2" data-i18n="jumpRt"></a>
+    <a href="#ki-rev2" data-i18n="jumpKicanvas"></a>
+    <a href="#key-rev2" data-i18n="r2KeyTitle"></a>
+    <a href="#art-rev2" data-i18n="r2ArtTitle"></a>
+    <a href="#dl-rev2" data-i18n="jumpDownload"></a>
+    <a href="#bom-rev2" data-i18n="jumpBom"></a>
+    <a href="#fab-rev2" data-i18n="jumpFab"></a>
+    <a href="#verify-rev2" data-i18n="jumpVerify"></a>
   </nav>
 
-  <section id="dl-rev2" class="dl-section" data-dl-mount="2"></section>
-  <section id="bom-rev2" class="bom-section" data-bom-mount="2"></section>
-  <section id="fab-rev2" class="fab-section" data-fab-mount="2"></section>
+  <section class="split" id="case-rev2">
+    <div class="split-copy">
+      <h2 data-i18n="r2CaseTitle">Sealed case</h2>
+      <p class="sub" data-i18n="r2CaseSub">The board sits inside the walls...</p>
+    </div>
+    <div class="split-stage"><iframe class="case-view" data-src="case.html?rev=2&embed=1&v=20261209d" title="Exploded view of the sealed rev 2 case" data-i18n-attr="title:r2CaseIframeTitle"></iframe></div>
+    <div class="split-controls case-panel">
+      <button type="button" class="btn-primary case-toggle" data-i18n="caseOpen">Take it apart</button>
+      <div class="case-layers"></div>
+      <p class="case-detail" data-i18n="caseHint">Pick a layer to find it in the model.</p>
+    </div>
+  </section>
 
-  <section id="rt-rev2">
-    <h2 data-i18n="r2RtTitle">How rapid trigger works</h2>
-    <p class="sub" data-i18n="r2RtSub">Drag the key down and let it rise. A normal switch waits for the fixed reset point; rapid trigger releases as soon as the key moves up by the sensitivity you set.</p>
-    <div class="rt" id="rt">
-      <svg viewBox="0 0 640 220" role="img" aria-labelledby="rt-title">
-        <title id="rt-title">Key travel over time with the press and release events of a fixed-point switch and a rapid-trigger switch</title>
-        <g class="rt-grid"></g>
-        <path class="rt-travel" d=""/>
-        <g class="rt-marks"></g>
-      </svg>
-      <div class="rt-ui">
-        <label><span data-i18n="r2RtDepthLbl">Key travel</span> <input id="rt-depth" type="range" min="0" max="4" step="0.05" value="0" aria-describedby="rt-read"></label>
-        <label><span data-i18n="r2RtSensLbl">Sensitivity</span> <select id="rt-sens"><option value="0.1">0.1 mm</option><option value="0.2" selected>0.2 mm</option><option value="0.5">0.5 mm</option></select></label>
-        <output id="rt-read"></output>
+  <section class="split" id="rt-rev2">
+    <div class="split-copy">
+      <h2 data-i18n="r2RtTitle">Rapid trigger</h2>
+      <p class="sub" data-i18n="r2RtSub">One finger, two switches.</p>
+    </div>
+    <div class="split-stage rt" id="rt">
+      <div class="rt-keys" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" data-i18n-attr="aria-label:r2RtDepthLbl">
+        <div class="rt-key" data-kind="fixed">
+          <p class="rt-name" data-i18n="r2RtFixed">Normal switch</p>
+          <svg viewBox="0 0 320 330" aria-hidden="true">
+            <path class="k-board" d="M0 300h320v20H0z"/>
+            <path class="k-body" d="M48 120h224v180H48z"/>
+            <g class="rt-moving">
+              <path class="k-stem" d="M132 132h56v94h-56z"/>
+              <path class="k-cap" d="M48 14h224l33 126H15z"/>
+            </g>
+          </svg>
+          <p class="rt-count"><b>0</b> <span data-i18n="r2RtPresses">presses</span></p>
+        </div>
+        <div class="rt-key" data-kind="rapid">
+          <p class="rt-name" data-i18n="r2RtRapid">Rapid trigger</p>
+          <svg viewBox="0 0 320 330" aria-hidden="true">
+            <path class="k-board" d="M0 300h320v20H0z"/>
+            <path class="k-body" d="M48 120h224v180H48z"/>
+            <g class="rt-moving">
+              <path class="k-stem" d="M132 132h56v94h-56z"/>
+              <path class="k-s" d="M138 172h44v27h-44z"/><path class="k-n" d="M138 199h44v27h-44z"/>
+              <path class="k-cap" d="M48 14h224l33 126H15z"/>
+            </g>
+          </svg>
+          <p class="rt-count"><b>0</b> <span data-i18n="r2RtPresses">presses</span></p>
+        </div>
+      </div>
+      <div class="rt-log" aria-hidden="true">
+        <span data-i18n="r2RtFinger">Finger</span>
+        <svg class="rt-curve" viewBox="0 0 195 100" preserveAspectRatio="none"><path class="rt-reset" d="M0 50H195"/><path class="rt-travel" d=""/></svg>
+        <span data-i18n="r2RtFixed">Normal switch</span>
+        <svg class="rt-lane" data-kind="fixed" viewBox="0 0 195 10" preserveAspectRatio="none"><path d=""/></svg>
+        <span data-i18n="r2RtRapid">Rapid trigger</span>
+        <svg class="rt-lane" data-kind="rapid" viewBox="0 0 195 10" preserveAspectRatio="none"><path d=""/></svg>
       </div>
     </div>
+    <div class="split-controls">
+      <fieldset class="seg" id="rt-sens">
+        <legend data-i18n="r2RtSensLbl">Sensitivity</legend>
+        <label><input type="radio" name="rt-sens" value="0.1"><span>0.1 mm</span></label>
+        <label><input type="radio" name="rt-sens" value="0.2" checked><span>0.2 mm</span></label>
+        <label><input type="radio" name="rt-sens" value="0.5"><span>0.5 mm</span></label>
+      </fieldset>
+      <p class="case-detail" data-i18n="r2RtHint">Press and drag a key to try it yourself.</p>
+    </div>
+  </section>
+
+  <section id="ki-rev2">
+    <h2 data-i18n="r2BoardTitle">Board and schematic</h2>
+    <p class="sub" data-i18n="r2BoardSub">Generated from one Python file...</p>
+    <div class="gallery">
+      <figure><a href="assets/rev2-pcb-top.png?v=20261209d"><img loading="lazy" src="assets/rev2-pcb-top.png?v=20261209d" alt="Rev 2.0 PCB, top" width="1600" height="1500"></a><figcaption data-i18n="r2Board1Cap">Top: switches, buttons, the art under the clear cover</figcaption></figure>
+      <figure><a href="assets/rev2-pcb-bottom.png?v=20261209d"><img loading="lazy" src="assets/rev2-pcb-bottom.png?v=20261209d" alt="Rev 2.0 PCB, bottom" width="1600" height="1500"></a><figcaption data-i18n="r2Board2Cap">Bottom: AT32F405, USB-C, a Hall sensor under each key</figcaption></figure>
+      <figure><a href="assets/rev2-schematic.svg?v=20261209d"><img loading="lazy" src="assets/rev2-schematic.svg?v=20261209d" alt="Rev 2 schematic" width="1600" height="1130"></a><figcaption data-i18n="r2Board3Cap">Generated schematic</figcaption></figure>
+    </div>
+    <div class="kicanvas" data-sources="kicad/atelier-he.kicad_pcb kicad/atelier-he.kicad_sch"></div>
   </section>
 
   <section>
@@ -328,12 +352,6 @@
     <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/build/ordering.md" data-i18n="r2OrderingLink">How to order one</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/build/sourcing-vn.md" data-i18n="r2SourcingLink">Where to buy in Vietnam</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/research/he-switch-field.md" data-i18n="r2FieldLink">Why the sensors are underneath</a></p>
   </section>
 
-  <section id="case-rev2">
-    <h2 data-i18n="r2CaseTitle">Sealed case</h2>
-    <p class="sub" data-i18n="r2CaseSub">The board sits inside the walls...</p>
-    <iframe class="case-view" data-src="case.html?rev=2&v=20261209d" title="Exploded view of the sealed rev 2 case" data-i18n-attr="title:r2CaseIframeTitle"></iframe>
-  </section>
-
   <section>
     <h2 data-i18n="r2LessonsTitle">Lessons from other keypads</h2>
     <p class="sub" data-i18n="r2LessonsSub">What players and other builders ran into, and what this board does about it.</p>
@@ -347,71 +365,6 @@
     </ul>
   </section>
 
-  <section id="ki-rev2">
-    <h2 data-i18n="r2BoardTitle">Board and schematic</h2>
-    <p class="sub" data-i18n="r2BoardSub">Generated from one Python file...</p>
-    <div class="gallery">
-      <figure><a href="assets/rev2-pcb-top.png?v=20261209d"><img loading="lazy" src="assets/rev2-pcb-top.png?v=20261209d" alt="Rev 2.0 PCB, top" width="1600" height="1500"></a><figcaption data-i18n="r2Board1Cap">Top: switches, buttons, the art under the clear cover</figcaption></figure>
-      <figure><a href="assets/rev2-pcb-bottom.png?v=20261209d"><img loading="lazy" src="assets/rev2-pcb-bottom.png?v=20261209d" alt="Rev 2.0 PCB, bottom" width="1600" height="1500"></a><figcaption data-i18n="r2Board2Cap">Bottom: AT32F405, USB-C, a Hall sensor under each key</figcaption></figure>
-      <figure><a href="assets/rev2-schematic.svg?v=20261209d"><img loading="lazy" src="assets/rev2-schematic.svg?v=20261209d" alt="Rev 2 schematic" width="1600" height="1130"></a><figcaption data-i18n="r2Board3Cap">Generated schematic</figcaption></figure>
-    </div>
-    <div class="kicanvas" data-sources="kicad/atelier-he.kicad_pcb kicad/atelier-he.kicad_sch"></div>
-  </section>
-
-  <section>
-    <h2 data-i18n="r2ArtTitle">Art in the palm</h2>
-    <p class="sub" data-i18n="r2ArtSub">Four tones from the four things a PCB is made of: mask over laminate, mask over copper, bare gold copper and white ink. An original character's eyes under the night sky, with a crescent moon and PCB traces behind her hair, on black mask with ENIG, lit by the underglow.</p>
-    <figure class="art"><img loading="lazy" src="assets/rev2-art-preview.png?v=20261209d" alt="Preview of the rev 2 art" width="1200" height="320"></figure>
-  </section>
-
-  <section>
-    <h2 data-i18n="r2KeyTitle">Inside one key</h2>
-    <figure class="art">
-      <svg class="concept-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 520" role="img" aria-labelledby="key-svg-title">
-        <title id="key-svg-title" data-i18n="r2KeyTitle">Inside one key</title>
-        <defs>
-          <linearGradient id="mag" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ff5f87"/><stop offset=".5" stop-color="#ff5f87"/>
-            <stop offset=".5" stop-color="#38d6ff"/><stop offset="1" stop-color="#38d6ff"/>
-          </linearGradient>
-        </defs>
-        <g transform="skewX(-6) translate(40 0)">
-          <path d="M190 40 h220 l20 70 h-260 z" fill="#ffffff"/>
-          <path d="M160 120 h280 v150 h-280 z" fill="none" stroke="#d8f4ff" stroke-width="4"/>
-          <rect x="140" y="268" width="320" height="10" fill="#d8f4ff"/>
-          <text x="470" y="278" fill="#8fb2d9" font-size="18" font-weight="600" data-i18n="r2KeyCover">cover</text>
-          <rect x="275" y="110" width="50" height="120" fill="#0d2f8f" stroke="#d8f4ff" stroke-width="3"/>
-          <rect x="285" y="170" width="30" height="52" fill="url(#mag)"/>
-          <text x="300" y="192" fill="#030b26" font-size="18" font-weight="700" text-anchor="middle">S</text>
-          <text x="300" y="217" fill="#030b26" font-size="18" font-weight="700" text-anchor="middle">N</text>
-          <g fill="none" stroke="#38d6ff" stroke-width="2" stroke-opacity=".7">
-            <path d="M300 222 C 300 300, 240 330, 220 300 C 200 250, 260 180, 286 180"/>
-            <path d="M300 222 C 300 300, 360 330, 380 300 C 400 250, 340 180, 314 180"/>
-            <path d="M300 222 C 300 340, 190 360, 175 300 C 165 230, 250 165, 288 172" stroke-opacity=".4"/>
-            <path d="M300 222 C 300 340, 410 360, 425 300 C 435 230, 350 165, 312 172" stroke-opacity=".4"/>
-          </g>
-          <rect x="100" y="380" width="400" height="22" fill="#0d2f8f" stroke="#38d6ff" stroke-width="2"/>
-          <rect x="285" y="402" width="30" height="14" fill="#ffffff"/>
-          <text x="330" y="430" fill="#ffffff" font-size="19" font-weight="700" data-i18n="r2KeySensor">Hall sensor, under the board</text>
-          <text x="510" y="398" fill="#8fb2d9" font-size="18" font-weight="600" data-i18n="r2KeyPcb">PCB (1.2 mm)</text>
-          <g stroke="#ffd65a" stroke-width="2">
-            <line x1="250" y1="222" x2="250" y2="409"/><line x1="240" y1="222" x2="260" y2="222"/><line x1="240" y1="409" x2="260" y2="409"/>
-          </g>
-          <text x="86" y="300" fill="#ffd65a" font-size="20" font-weight="700" data-i18n="r2KeyGapUp">5.9 mm up</text>
-          <text x="86" y="326" fill="#ffd65a" font-size="20" font-weight="700" data-i18n="r2KeyGapDown">2.4 mm down</text>
-          <g stroke="#ffffff" stroke-width="3" fill="#ffffff">
-            <line x1="470" y1="60" x2="470" y2="130"/><path d="M462 124 l8 14 l8 -14 z"/>
-          </g>
-          <text x="484" y="104" fill="#ffffff" font-size="22" font-weight="700">3.5 mm</text>
-          <text x="80" y="470" fill="#d8f4ff" font-size="20" font-weight="600" data-i18n="r2KeyFlux">12 mT at rest → 80 mT at bottom-out (Gateron)</text>
-          <text x="80" y="500" fill="#8fb2d9" font-size="18" data-i18n="r2KeySample">read 32× per key, 8000 times a second</text>
-        </g>
-      </svg>
-    </figure>
-  </section>
-
-  <section id="verify-rev2" class="verify-section" data-verify-mount="2"></section>
-
   <section>
     <h2 data-i18n="r2StatusTitle">Build status</h2>
     <p class="sub" data-i18n="r2StatusSub">Not physically assembled yet...</p>
@@ -423,7 +376,120 @@
     </ul>
     <p class="links"><a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/build/order-plan.md" data-i18n="r2OrderPlanLink">Order plan</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/research/order-gates-2026-11.md" data-i18n="r2ChecksLink">Checks and sources</a> <a href="https://github.com/AtelierMizumi/atelier-keypad/blob/plan/hall-effect/docs/build/sourcing-vn.md" data-i18n="r2SourcingLink">Where to buy in Vietnam</a></p>
   </section>
+
+  <section class="split" id="key-rev2">
+    <div class="split-copy">
+      <h2 data-i18n="r2KeyTitle">Inside one key</h2>
+      <p class="sub" data-i18n="r2KeySub">The magnet in the stem sinks towards a Hall sensor on the far side of the board.</p>
+    </div>
+    <figure class="split-stage key-cut">
+      <svg viewBox="0 0 780 356" role="img" aria-labelledby="key-svg-title">
+        <title id="key-svg-title" data-i18n="r2KeyTitle">Inside one key</title>
+        <g class="far">
+          <path class="k-body" d="M83 120h224v180h-224z"/>
+          <g class="k-field"><ellipse cx="169" cy="205" rx="26" ry="40"/><ellipse cx="221" cy="205" rx="26" ry="40"/><ellipse cx="151" cy="205" rx="44" ry="66"/><ellipse cx="239" cy="205" rx="44" ry="66"/></g>
+          <path class="k-stem" d="M167 132h56v94h-56z"/>
+          <path class="k-s" d="M173 172h44v27h-44z"/><path class="k-n" d="M173 199h44v27h-44z"/>
+          <path class="k-cap" d="M83 14h224l33 126h-290z"/>
+        </g>
+        <g class="near">
+          <path class="k-body" d="M473 120h224v180h-224z"/>
+          <g class="k-field"><ellipse cx="559" cy="261" rx="26" ry="40"/><ellipse cx="611" cy="261" rx="26" ry="40"/><ellipse cx="541" cy="261" rx="44" ry="66"/><ellipse cx="629" cy="261" rx="44" ry="66"/><ellipse cx="523" cy="261" rx="62" ry="92"/><ellipse cx="647" cy="261" rx="62" ry="92"/></g>
+          <path class="k-stem" d="M557 188h56v94h-56z"/>
+          <path class="k-s" d="M563 228h44v27h-44z"/><path class="k-n" d="M563 255h44v27h-44z"/>
+          <path class="k-cap" d="M473 70h224l33 126h-290z"/>
+        </g>
+        <path class="k-board" d="M0 300h780v20H0z"/>
+        <path class="k-gap" d="M247 226V320M239 226h16M239 320h16"/>
+        <path class="k-sensor" d="M177 320h36v12h-36z"/>
+        <path class="k-gap" d="M637 282V320M629 282h16M629 320h16"/>
+        <path class="k-sensor" d="M567 320h36v12h-36z"/>
+        <path class="k-arrow" d="M390 78v46M380 114l10 12 10-12"/>
+      </svg>
+      <figcaption>
+        <p><b data-i18n="r2KeyRest">At rest</b><span data-i18n="r2KeyRestD">5.9 mm to the sensor, 12 mT</span></p>
+        <p><b data-i18n="r2KeyDown">Bottomed out</b><span data-i18n="r2KeyDownD">2.4 mm to the sensor, 80 mT</span></p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="split" id="art-rev2">
+    <div class="split-copy">
+      <h2 data-i18n="r2ArtTitle">Art in the palm</h2>
+      <p class="sub" data-i18n="r2ArtSub">Four tones from the four things a PCB is made of: mask over laminate, mask over copper, bare gold copper and white ink. An original character's eyes under the night sky, with a crescent moon and PCB traces behind her hair, on black mask with ENIG, lit by the underglow.</p>
+    </div>
+    <figure class="split-stage art"><img loading="lazy" src="assets/rev2-art-preview.png?v=20261209d" alt="Preview of the rev 2 art" width="1200" height="320"></figure>
+  </section>
+
+  <div class="build" id="build-rev2">
+    <h2 class="build-title" data-i18n="buildTitle">Files and build notes</h2>
+    <p class="sub" data-i18n="buildSub">Everything I used to design this one, if you want to look closer or make your own.</p>
+  <section id="dl-rev2" class="dl-section" data-dl-mount="2"></section>
+  <section id="bom-rev2" class="bom-section" data-bom-mount="2"></section>
+  <section id="fab-rev2" class="fab-section" data-fab-mount="2"></section>
+  <section id="verify-rev2" class="verify-section" data-verify-mount="2"></section>
+  </div>
 </article>
+
+<!-- ======================================================== OVERVIEW MATRIX -->
+<section class="overview" aria-labelledby="ov-heading">
+  <div class="ov-head">
+    <h2 id="ov-heading" data-i18n="ovTitle">Project Evolution &amp; Revision Guide</h2>
+    <p class="sub ov-lead" data-i18n="ovLead">Atelier6K began in 2022 as a self-taught high-school hobby project (Rev 0, listed on my CV)...</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table ov-table">
+      <thead>
+        <tr>
+          <th data-i18n="ovColModel">Revision / Name</th>
+          <th data-i18n="ovColRole">Status &amp; Role</th>
+          <th data-i18n="ovColMcu">MCU &amp; Firmware</th>
+          <th data-i18n="ovColKeys">Keys &amp; Switch</th>
+          <th data-i18n="ovColPcb">PCB &amp; Checks</th>
+          <th data-i18n="ovColAction">Jump to</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-ov-rev="2" class="is-recommended">
+          <td><strong data-i18n="ovR2Name">Rev 2.0 · Atelier6K HE</strong></td>
+          <td><span class="badge badge-good" data-i18n="ovR2Role">2026 Analog HE (AI-assisted · Recommended Build Target)</span></td>
+          <td data-i18n="ovR2Mcu" data-i18n-attr="data-label:ovColMcu">AT32F405CCT7/CBT7 · libhmk 8 kHz USB HS</td>
+          <td data-i18n="ovR2Keys" data-i18n-attr="data-label:ovColKeys">3 Gateron Magnetic Jade + 2 tact buttons</td>
+          <td data-i18n="ovR2Pcb" data-i18n-attr="data-label:ovColPcb">76×70 mm, 1.2 mm required · ERC 0 / DRC 0</td>
+          <td><div class="ov-actions">
+            <a href="#rev2" data-i18n="ovBtnInspect">Preview</a>
+            <a href="#bom-rev2" data-i18n="ovBtnBom">BOM</a>
+            <a href="#dl-rev2" data-i18n="ovBtnDownload">Files</a>
+          </div></td>
+        </tr>
+        <tr data-ov-rev="1">
+          <td><strong data-i18n="ovR1Name">Rev 1 · Atelier6K Rev 1</strong></td>
+          <td><span class="badge badge-cyan" data-i18n="ovR1Role">2026 Mechanical (AI-assisted · Ready to prototype)</span></td>
+          <td data-i18n="ovR1Mcu" data-i18n-attr="data-label:ovColMcu">RP2040-Zero · QMK/VIA 1000 Hz</td>
+          <td data-i18n="ovR1Keys" data-i18n-attr="data-label:ovColKeys">6 MX hot-swap + 3 buttons (direct pins)</td>
+          <td data-i18n="ovR1Pcb" data-i18n-attr="data-label:ovColPcb">81.3×73.7 mm, 1.6 mm + FR4 plate · ERC 0 / DRC 0</td>
+          <td><div class="ov-actions">
+            <a href="#rev1" data-i18n="ovBtnInspect">Preview</a>
+            <a href="#bom-rev1" data-i18n="ovBtnBom">BOM</a>
+            <a href="#dl-rev1" data-i18n="ovBtnDownload">Files</a>
+          </div></td>
+        </tr>
+        <tr data-ov-rev="0">
+          <td><strong data-i18n="ovR0Name">Rev 0 · Atelier6K</strong></td>
+          <td><span class="badge badge-muted" data-i18n="ovR0Role">2022 CV Original (Record only — do not fabricate)</span></td>
+          <td data-i18n="ovR0Mcu" data-i18n-attr="data-label:ovColMcu">ATmega32U4 (16 MHz) · QMK/VIA</td>
+          <td data-i18n="ovR0Keys" data-i18n-attr="data-label:ovColKeys">6 MX + 3 buttons (3×3 diode matrix)</td>
+          <td data-i18n="ovR0Pcb" data-i18n-attr="data-label:ovColPcb">81×74 mm · ERC 7 / DRC 240 errors</td>
+          <td><div class="ov-actions">
+            <a href="#rev0" data-i18n="ovBtnInspect">Preview</a>
+            <a href="#bom-rev0" data-i18n="ovBtnBom">BOM</a>
+            <a href="#dl-rev0" data-i18n="ovBtnDownload">Files</a>
+          </div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 </main>
 
 <footer>

@@ -34,12 +34,12 @@ def stamp_site(ver: str, site_dir: Path = SITE) -> list[Path]:
     index_path = site_dir / "index.html"
     index_src = index_path.read_text(encoding="utf-8")
     index_new = re.sub(
-        r'(vendor/atelier-ds/atelier-ds\.css|style\.css|vendor/model-viewer\.min\.js|app\.js)(?:\?v=[A-Za-z0-9._-]+)?',
+        r'(vendor/atelier-ds/atelier-ds\.css|style\.css|app\.js)(?:\?v=[A-Za-z0-9._-]+)?',
         rf'\1?v={ver}',
         index_src,
     )
     index_new = re.sub(
-        r'(assets/[A-Za-z0-9._/-]+\.(?:png|svg|glb))(?:\?v=[A-Za-z0-9._-]+)?',
+        r'(assets/[A-Za-z0-9._/-]+\.(?:png|svg|glb|webp))(?:\?v=[A-Za-z0-9._-]+)?',
         rf'\1?v={ver}',
         index_new,
     )
@@ -74,7 +74,7 @@ def stamp_site(ver: str, site_dir: Path = SITE) -> list[Path]:
         count=1,
     )
     app_js_new = re.sub(
-        r"(\./(?:vendor/atelier-ds/js/(?:hud|input)|i18n|zip)\.js)(?:\?v=[A-Za-z0-9._-]+)?",
+        r"(\./(?:vendor/atelier-ds/js/(?:hud|input)|i18n|zip|hero|rapid|case-panel)\.js)(?:\?v=[A-Za-z0-9._-]+)?",
         rf"\1?v={ver}",
         app_js_new,
     )
@@ -91,6 +91,7 @@ def stamp_site(ver: str, site_dir: Path = SITE) -> list[Path]:
         case_js_src,
         count=1,
     )
+    case_js_new = re.sub(r"(\./case-labels\.js)(?:\?v=[A-Za-z0-9._-]+)?", rf"\1?v={ver}", case_js_new)
     if case_js_new != case_js_src:
         case_js_path.write_text(case_js_new, encoding="utf-8")
         changed.append(case_js_path)

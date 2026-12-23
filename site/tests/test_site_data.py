@@ -240,9 +240,8 @@ def test_static_assets_are_versioned_and_kicanvas_clean(tmp_path):
     for pattern in (
         r'vendor/atelier-ds/atelier-ds\.css\?v=[A-Za-z0-9._-]+',
         r'style\.css\?v=[A-Za-z0-9._-]+',
-        r'vendor/model-viewer\.min\.js\?v=[A-Za-z0-9._-]+',
         r'app\.js\?v=[A-Za-z0-9._-]+',
-        r'poster="assets/rev2-pcb-top\.png\?v=[A-Za-z0-9._-]+"',
+        r'src="assets/hero-rev2\.webp\?v=[A-Za-z0-9._-]+"',
         r'src="assets/rev2-art-preview\.png\?v=[A-Za-z0-9._-]+"',
     ):
         assert re.search(pattern, index_html), f"Missing versioned reference matching {pattern} in index.html"
