@@ -1,9 +1,11 @@
-// Revision switcher, bilingual JA/EN UI, BOM/Fab/Download renderers, and rapid-trigger demo.
+// Revision switcher, bilingual JA/EN UI, and BOM/Fab/Download renderers.
 import { mountHud } from './vendor/atelier-ds/js/hud.js?v=20261209d';
 import { createNavigator } from './vendor/atelier-ds/js/input.js?v=20261209d';
 import { applyI18n, isLang, resolveInitialLang, t } from './i18n.js?v=20261209d';
 import { downloadZipFromUrls } from './zip.js?v=20261209d';
 import { createHero, keyLayout } from './hero.js?v=20261209d';
+import { createRapidDemo } from './rapid.js?v=20261209d';
+import { createCasePanels } from './case-panel.js?v=20261209d';
 
 const ASSET_VERSION = '20261209c';
 const DEFAULT_REV = '2';
@@ -37,6 +39,13 @@ const hero = createHero({
   reduced: isMotionReduced,
 });
 
+const rapidDemo = createRapidDemo({
+  root: document.getElementById('rt'),
+  controls: document.getElementById('rt-sens'),
+  reduced: isMotionReduced,
+});
+const casePanels = createCasePanels({ text: (k) => t(currentLang, k), reduced: isMotionReduced });
+
 function isMotionReduced() {
   return motionMode === 'reduced' || (motionMode === 'auto' && reducedQuery.matches);
 }
@@ -48,6 +57,7 @@ function applyMotionState() {
     btn.setAttribute('aria-pressed', String(btn.dataset.setMotion === motionMode));
   }
   hero.sync();
+  rapidDemo.sync();
   for (const f of document.querySelectorAll('iframe.case-view')) {
     if (f.getAttribute('src')) f.contentWindow?.postMessage({ type: 'set-motion', reduced: red }, '*');
   }
@@ -452,8 +462,7 @@ function setLanguage(lang, updateUrl = true) {
   hero.sync();
   updateHeroHint();
   renderDynamicSections();
-  drawRapidTriggerGrid();
-  drawRapidTrigger();
+  casePanels.sync();
 
   // Sync language to all case 3D iframes (both loaded and deferred)
   for (const f of document.querySelectorAll('iframe.case-view')) {
@@ -493,93 +502,6 @@ const nav = createNavigator({
   onConfirm: (i) => { location.hash = `#rev${menuLinks[i].dataset.rev}`; },
   onBack: () => document.querySelector('.menu a[aria-current="true"]')?.focus(),
 });
-
-// ------------------------------------------------------------ rapid trigger
-const svg = document.querySelector('#rt svg');
-const depthIn = document.getElementById('rt-depth');
-const sensIn = document.getElementById('rt-sens');
-const out = document.getElementById('rt-read');
-const W = 640, H = 220, L = 44, R = 10, T = 14, B = 26, MAX = 4, N = 160;
-const FIX_ON = 2.0, FIX_OFF = 1.8;
-const x = (i) => L + (i / (N - 1)) * (W - L - R);
-const y = (d) => T + (d / MAX) * (H - T - B);
-const NS = 'http://www.w3.org/2000/svg';
-const el = (name, attrs, text) => {
-  const e = document.createElementNS(NS, name);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text) e.textContent = text;
-  return e;
-};
-
-const trace = [];
-const ease = (a, b, n) => { for (let i = 1; i <= n; i++) trace.push(a + (b - a) * (1 - Math.cos(Math.PI * i / n)) / 2); };
-trace.push(0); ease(0, 3.6, 10);
-for (const up of [2.3, 2.5, 2.2, 2.6]) { ease(3.6, up, 8); ease(up, 3.6, 8); }
-ease(3.6, 0, 14);
-while (trace.length < N) trace.unshift(0);
-trace.splice(0, trace.length - N);
-
-function drawRapidTriggerGrid() {
-  const grid = svg.querySelector('.rt-grid');
-  grid.replaceChildren();
-  for (let d = 0; d <= MAX; d++) {
-    grid.append(el('line', { x1: L, x2: W - R, y1: y(d), y2: y(d) }));
-    grid.append(el('text', { x: 6, y: y(d) + 4 }, `${d} mm`));
-  }
-  grid.append(el('line', { x1: L, x2: W - R, y1: y(FIX_ON), y2: y(FIX_ON), style: 'stroke: var(--warn); stroke-opacity:.5' }));
-  grid.append(el('text', { x: L + 6, y: y(FIX_ON) - 6, style: 'fill: var(--warn)' }, t(currentLang, 'r2RtSvgFixed')));
-}
-
-function replay(sens) {
-  const ev = [];
-  let fixed = false, rapid = false, peak = 0, valley = 0;
-  trace.forEach((d, i) => {
-    if (!fixed && d >= FIX_ON) { fixed = true; ev.push({ i, kind: 'fixed', on: true }); }
-    else if (fixed && d <= FIX_OFF) { fixed = false; ev.push({ i, kind: 'fixed', on: false }); }
-    if (!rapid) {
-      valley = Math.min(valley, d);
-      if (d - valley >= sens && d > 0.1) { rapid = true; peak = d; ev.push({ i, kind: 'rapid', on: true }); }
-    } else {
-      peak = Math.max(peak, d);
-      if (peak - d >= sens || d <= 0.05) { rapid = false; valley = d; ev.push({ i, kind: 'rapid', on: false }); }
-    }
-  });
-  return { ev, fixed, rapid };
-}
-
-function drawRapidTrigger() {
-  const sens = parseFloat(sensIn.value);
-  svg.querySelector('.rt-travel').setAttribute('d', trace.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d).toFixed(1)}`).join(''));
-  const marks = svg.querySelector('.rt-marks');
-  marks.replaceChildren();
-  const { ev, fixed, rapid } = replay(sens);
-  const presses = { fixed: 0, rapid: 0 };
-  for (const e of ev) {
-    if (e.on) presses[e.kind]++;
-    const off = e.kind === 'fixed' ? 0 : 6;
-    marks.append(el('line', { class: e.kind, x1: x(e.i), x2: x(e.i), y1: T + off, y2: H - B }));
-    if (e.on) marks.append(el('text', { x: x(e.i) + 3, y: e.kind === 'fixed' ? H - B + 16 : T + 10, style: `fill: var(--${e.kind === 'fixed' ? 'warn' : 'cyan'})` }, '▼'));
-  }
-  out.textContent = t(currentLang, 'r2RtReadout', {
-    rCount: presses.rapid,
-    rWord: t(currentLang, presses.rapid === 1 ? 'r2RtPress1' : 'r2RtPressN'),
-    rState: t(currentLang, rapid ? 'r2RtDown' : 'r2RtUp'),
-    fCount: presses.fixed,
-    fWord: t(currentLang, presses.fixed === 1 ? 'r2RtPress1' : 'r2RtPressN'),
-    fState: t(currentLang, fixed ? 'r2RtDown' : 'r2RtUp'),
-  });
-}
-
-let live = null;
-depthIn.addEventListener('input', () => {
-  if (live) return;
-  live = setInterval(() => {
-    trace.push(parseFloat(depthIn.value));
-    trace.shift();
-    drawRapidTrigger();
-  }, 40);
-});
-sensIn.addEventListener('change', drawRapidTrigger);
 
 // ------------------------------------------------------------ Init
 // File sections and web fonts change heights after load, so land on a deep link again

@@ -74,7 +74,7 @@ def stamp_site(ver: str, site_dir: Path = SITE) -> list[Path]:
         count=1,
     )
     app_js_new = re.sub(
-        r"(\./(?:vendor/atelier-ds/js/(?:hud|input)|i18n|zip|hero)\.js)(?:\?v=[A-Za-z0-9._-]+)?",
+        r"(\./(?:vendor/atelier-ds/js/(?:hud|input)|i18n|zip|hero|rapid|case-panel)\.js)(?:\?v=[A-Za-z0-9._-]+)?",
         rf"\1?v={ver}",
         app_js_new,
     )

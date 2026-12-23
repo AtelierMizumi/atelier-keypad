@@ -6,6 +6,7 @@
 //
 // URL parameters, used for the static renders in docs/images:
 //   hero=1 (assembled pad with playable keys, no controls, transparent background)
+//   embed=1 (exploded view driven by the page through postMessage: no controls, transparent background)
 //   explode=0..1  az=deg  el=deg  dist=mm  caps=0|1  labels=0|1  ui=0  theme=light
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -31,10 +32,13 @@ function resolveCaseLang() {
   return ql === 'ja' || ql === 'vi' ? ql : 'en';
 }
 let currentLang = resolveCaseLang();
+let built = false; // true once the model is in the scene
 if (q.get('theme') === 'light') document.body.classList.add('light');
 const HERO = flag('hero', false);
 if (HERO) document.documentElement.classList.add('hero');
-if (HERO || !flag('ui', true)) document.body.classList.add('bare');
+const EMBED = !HERO && flag('embed', false);
+if (EMBED) document.documentElement.classList.add('embed');
+if (HERO || EMBED || !flag('ui', true)) document.body.classList.add('bare');
 
 const CASE_I18N = {
   en: {
@@ -115,6 +119,7 @@ function applyCaseUiLang(lang) {
     p.el.querySelector('b').textContent = title;
     p.el.querySelector('span').textContent = sub;
   }
+  sendParts();
 }
 
 function getPartText(part) {
@@ -161,9 +166,9 @@ const statusEl = document.getElementById('status');
 const slider = document.getElementById('explode');
 const capsBox = document.getElementById('caps');
 const tagsBox = document.getElementById('tags');
-slider.value = num('explode', HERO ? 0 : 1);
+slider.value = num('explode', HERO || EMBED ? 0 : 1);
 capsBox.checked = flag('caps', true);
-tagsBox.checked = flag('labels', !HERO);
+tagsBox.checked = flag('labels', !HERO && !EMBED);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setClearColor(0x000000, 0);
@@ -192,8 +197,8 @@ function resolveCaseMotionReduced() {
 let motionReduced = resolveCaseMotionReduced();
 controls.enableDamping = !motionReduced;
 controls.dampingFactor = 0.08;
-if (HERO) {
-  // The hero sits in the page flow: the wheel and vertical swipes must keep scrolling the page.
+if (HERO || EMBED) {
+  // These views sit in the page flow: the wheel and vertical swipes must keep scrolling the page.
   controls.enableZoom = false;
   controls.enablePan = false;
   controls.minPolarAngle = 0.35;
@@ -209,7 +214,7 @@ scene.add(world);
 const tiltGroup = new THREE.Group(); // tilts a case whose JSON asks for it (rev 2 is flat now)
 world.add(tiltGroup);
 
-const EXPLODE_STEP = 15; // mm between neighbouring parts at full explode
+const EXPLODE_STEP = EMBED ? 11.5 : 15; // mm between neighbouring parts at full explode
 const parts = [];        // { group, order, label, sub, anchorZ, optional }
 
 function addPart(name, order, label, sub, anchorZ, optional = false, meta = {}) {
@@ -724,6 +729,90 @@ function runHero(data) {
   queue();
 }
 
+// ------------------------------------------------------------ embed mode
+/** Layer names for the page's list, top of the stack first. */
+function sendParts() {
+  if (!EMBED || !built) return;
+  tell({
+    type: 'case-parts',
+    parts: parts.filter((p) => p.labelEn).sort((a, b) => b.order - a.order).map((p) => {
+      const [title, sub] = getPartText(p);
+      return { name: p.name, title, sub };
+    }),
+  });
+}
+
+/** Keep one part solid and fade the rest; null restores everything. */
+function focusPart(name) {
+  for (const p of parts) {
+    const dim = Boolean(name) && p.name !== name;
+    p.group.traverse((o) => {
+      for (const m of [o.material].flat()) {
+        if (!m) continue;
+        const base = m.userData.base ||= { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite };
+        const transparent = dim || base.transparent;
+        if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true; }
+        m.opacity = dim ? base.opacity * 0.14 : name && base.transparent ? Math.min(0.95, base.opacity * 1.6) : base.opacity;
+        m.depthWrite = !dim && base.depthWrite;
+      }
+    });
+  }
+}
+
+/** Fit the stack without touching the angle the visitor has turned it to. */
+const _dir = new THREE.Vector3();
+function fitEmbed(t) {
+  const zs = parts.map((p) => p.anchorZ + p.order * EXPLODE_STEP * t);
+  const lo = Math.min(...zs), hi = Math.max(...zs);
+  _dir.copy(camera.position).sub(controls.target).normalize();
+  controls.target.set(0, (lo + hi) / 2, 0);
+  const dist = Math.max(176 + (hi - lo) * 1.55, 235 / camera.aspect);
+  camera.position.copy(controls.target).addScaledVector(_dir, dist);
+}
+
+function runEmbed(data) {
+  frame(data, 0); // starting angle
+  let t = 0, from = 0, goal = 0, started = 0, touched = false, queued = false, drawn = 0;
+  const apply = () => { applyExplode(t); fitEmbed(t); };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  function draw(now) {
+    queued = false;
+    if (t !== goal) {
+      started ||= now;
+      const k = motionReduced ? 1 : Math.min(1, (now - started) / 1300);
+      t = k === 1 ? goal : from + (goal - from) * (1 - 2 ** (-10 * k));
+      apply();
+    }
+    const settling = controls.update();
+    renderer.render(scene, camera);
+    if (++drawn === 3) window.__ready = true;
+    if (t !== goal || settling || drawn < 3) queue();
+  }
+  function setApart(apart) {
+    from = t; goal = apart ? 1 : 0; started = 0;
+    tell({ type: 'case-state', apart });
+    queue();
+  }
+  apply();
+  controls.addEventListener('change', queue);
+  window.addEventListener('resize', () => { resize(); apply(); queue(); });
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'case-explode') { touched = true; setApart(Boolean(e.data.apart)); }
+    if (e.data.type === 'case-focus') { focusPart(e.data.name); queue(); }
+  });
+  // Comes apart once, when the visitor scrolls to it; after that only the button moves it.
+  const io = new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio < 0.55) return;
+    io.disconnect();
+    if (!touched) setApart(true);
+  }, { threshold: 0.55 });
+  io.observe(stage);
+  built = true;
+  sendParts();
+  queue();
+}
+
 build().then((data) => {
   const setVisible = () => {
     for (const p of parts) if (p.optional) p.group.visible = capsBox.checked;
@@ -737,6 +826,7 @@ build().then((data) => {
   resize();
   update(true);
   if (HERO) { runHero(data); return; }
+  if (EMBED) { runEmbed(data); return; }
 
   // Draw only when something changed: an idle view costs nothing, which
   // matters when this page sits in an iframe next to another 3D view.

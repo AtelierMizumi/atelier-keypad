@@ -34,9 +34,9 @@
   #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); }
   body.bare #ui { display: none; }
   /* Same color-scheme as the page, or browsers put an opaque backdrop behind the frame. */
-  html.hero { color-scheme: dark; }
-  html.hero, html.hero body { background: transparent; }
-  html.hero canvas { cursor: grab; touch-action: pan-y; }
+  html.hero, html.embed { color-scheme: dark; }
+  html.hero, html.hero body, html.embed, html.embed body { background: transparent; }
+  html.hero canvas, html.embed canvas { cursor: grab; touch-action: pan-y; }
   html.hero #status { display: none; }
 </style>
 <script type="importmap">
