@@ -1,23 +1,28 @@
-﻿# Atelier6K / Atelier6K HE
+# Atelier6K
 
-An open-hardware **osu!** keypad across three revisions — from a self-taught 2022 high-school hobby board (**Rev 0**) to two AI-assisted, Python-generated, CI-verified 2026 designs: **Rev 1** (6-key mechanical on RP2040-Zero) and **Atelier6K HE — Rev 2.0** (3-key 8 kHz Hall-effect rapid-trigger keypad on AT32F405).
+An open-hardware keypad for **osu!**. I drew the first board by myself in high school in 2022; the 2026 designs are generated from Python and checked in CI, with AI assistance.
 
-![Atelier6K HE Rev 2.0 PCB, top side](docs/images/rev2-pcb-top.png)
+[![Interactive 3D model of the three-key Atelier6K HE](docs/images/showcase-rev2.jpg)](https://minhthuan.dev/atelier-keypad/)
 
-## Live Bilingual Showcase & Downloads (EN / 日本語)
+**[Try it in 3D](https://minhthuan.dev/atelier-keypad/)** · [Download order files and firmware](https://github.com/AtelierMizumi/atelier-keypad/releases) · [日本語ショーケース](https://minhthuan.dev/atelier-keypad/?lang=ja#rev2)
 
-| Resource | Link | Notes |
-|---|---|---|
-| **Interactive 3D & BOM Showcase (EN)** | https://minhthuan.dev/atelier-keypad/ | Playable 3D hero (type on the pad), case explode demo, two-key rapid-trigger demo, KiCanvas schematic/layout, client-side ZIP & BOM CSV |
-| **日本語ショーケース（HDK様・企業向け）** | https://minhthuan.dev/atelier-keypad/?lang=ja#rev2 | 日本語UI・3Dケース分解ビュー・部品表（BOM）・ガーバー／DXF直接ダウンロード |
-| **Prebuilt Design & Firmware Releases** | https://github.com/AtelierMizumi/atelier-keypad/releases | Ready-to-order Gerbers, Case DXFs, JLCPCB BOM/CPL, and compiled firmware (`.bin` / `.uf2`) |
+> [!NOTE]
+> **Rev 2.0 and Rev 1 have not been assembled yet.** Design checks and firmware builds pass, but no physical board has confirmed them. The picture is a render.
 
-> **日本語概要 / Japanese Summary:**
-> 本リポジトリは、2022年に独学・趣味の個人プロジェクトとして設計した初代モデル（**Rev 0**・履歴書記載）から、2026年にAIの支援も活用してPython自動生成・CI検証を導入した **Rev 1（6キー・メカニカル）** および主力モデルの **Atelier6K HE（Rev 2.0・8 kHzアナログ磁気スイッチ／ラピッドトリガー対応）** までを収録しています。部品の混同を防ぐため、各リビジョンの部品表（BOM）および製造データは完全に分離されています。
+| | Rev 2.0, Atelier6K HE | Rev 1 | Rev 0 (2022) |
+|---|---|---|---|
+| **Build it?** | Yes, the recommended one | Yes, if you want mechanical switches | No, kept as a record |
+| **Keys** | 3 Hall-effect + 2 buttons | 6 MX hot-swap + 3 buttons | 6 MX hot-swap + 3 buttons |
+| **Polling** | 8 kHz, rapid trigger | 1 kHz, QMK/VIA | QMK/VIA |
 
----
+<details>
+<summary>日本語概要</summary>
 
-## Revision Comparison
+本リポジトリは、2022年に独学・趣味の個人プロジェクトとして設計した初代モデル（**Rev 0**・履歴書記載）から、2026年にAIの支援も活用してPython自動生成・CI検証を導入した **Rev 1（6キー・メカニカル）** および主力モデルの **Atelier6K HE（Rev 2.0・8 kHzアナログ磁気スイッチ／ラピッドトリガー対応）** までを収録しています。部品の混同を防ぐため、各リビジョンの部品表（BOM）および製造データは完全に分離されています。
+
+</details>
+
+## Revisions in detail
 
 | Revision | Role & Status | MCU & Firmware | Keys & Switch | PCB & Automated Checks | BOM (UTF-8 CSV) & Docs |
 |---|---|---|---|---|---|
@@ -27,8 +32,6 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 
 > [!IMPORTANT]
 > **BOM Isolation:** Rev 2.0 (`Atelier6K HE`, Hall-effect) and Rev 1 / Rev 0 (mechanical MX) use completely different MCUs, switches, sensors, and PCBs. Always order strictly from one revision's BOM and fabrication package.
-
----
 
 ## Atelier6K HE — Rev 2.0 (Hall Effect, 8 kHz)
 
@@ -41,8 +44,6 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 |---|---|
 | ![Rev 2.0 PCB top](docs/images/rev2-pcb-top.png) | ![Rev 2.0 PCB bottom](docs/images/rev2-pcb-bottom.png) |
 
----
-
 ## Rev 1 (Mechanical 6-Key, RP2040-Zero) & Rev 0 (2022 Original)
 
 `hardware/rev1/` preserves the original 6-key + 3-button layout while fixing every electrical issue identified in the 2026 desk review of Rev 0: adds a `500 mA` VBUS polyfuse, `74AHCT1G125` 3.3 V → 5 V LED buffer, per-LED `100 nF` decoupling, and a separate `1.6 mm` FR-4 switch plate (`plate-gerbers/`). See [docs/rev1-board.md](docs/rev1-board.md) and [docs/rev1-assessment.md](docs/rev1-assessment.md).
@@ -53,8 +54,6 @@ An open-hardware **osu!** keypad across three revisions — from a self-taught 2
 | Rev 0 Top (2022) | Rev 1 Top (2026) | Rev 0 Case Exploded |
 |---|---|---|
 | ![Rev 0 PCB top](docs/images/pcb-top.png) | ![Rev 1 PCB top](docs/images/rev1-pcb-top.png) | ![Rev 0 case exploded](docs/images/case-exploded.png) |
-
----
 
 ## Repository Layout
 
@@ -86,8 +85,6 @@ python3 scripts/export-site-data.py
 ./scripts/check-assets.sh
 uv run --no-project --with pytest pytest -q site/tests/test_site_data.py
 ```
-
----
 
 ## License
 
